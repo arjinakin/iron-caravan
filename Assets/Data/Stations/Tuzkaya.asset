@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79eb1d949a5801449946cd447af9c2b, type: 3}
+  m_Name: Tuzkaya
+  m_EditorClassIdentifier: Assembly-CSharp::StationDefinition
+  displayName: "Tuzkaya \u0130stasyonu"
+  passengers:
+  - name: "Kad\u0131n yolcu"
+    fare: 25
+    patience: 60
+    color: {r: 0.45, g: 0.2, b: 0.45, a: 1}
+  - name: Hamal
+    fare: 25
+    patience: 8
+    color: {r: 0.25, g: 0.4, b: 0.55, a: 1}
+  - name: "T\xFCccar"
+    fare: 25
+    patience: 60
+    color: {r: 0.3, g: 0.45, b: 0.25, a: 1}
+  - name: "\xC7ift\xE7i"
+    fare: 25
+    patience: 60
+    color: {r: 0.55, g: 0.4, b: 0.2, a: 1}
+  - name: "\xD6\u011Fretmen"
+    fare: 25
+    patience: 60
+    color: {r: 0.2, g: 0.3, b: 0.35, a: 1}
+  - name: Madenci
+    fare: 25
+    patience: 60
+    color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  vip:
+    name: Vali
+    fare: 75
+    patience: 60
+    color: {r: 0.75, g: 0.6, b: 0.15, a: 1}
+  stock:
+  - good: {fileID: 11400000, guid: 6d3069896971b5043b69cbb9738ba3fe, type: 2}
+    amount: 20
+  - good: {fileID: 11400000, guid: 09e83bca43f38ca4b82b879b3ee9f785, type: 2}
+    amount: 10
+  - good: {fileID: 11400000, guid: 5f5f1cd7bc0ae8a449126993d8da497c, type: 2}
+    amount: 10
+  - good: {fileID: 11400000, guid: df0961a701fd515458ba43abb48b6cfa, type: 2}
+    amount: 3
+  telegrams:
+  - "TUZKAYA TELGRAF\n\nF\u0131rt\u0131na yakla\u015F\u0131yor. Hatlar birer birer kapan\u0131yor."
+  - "PAZAR KASABASI\n\nVali ve mallar f\u0131rt\u0131na kapanmadan bekleniyor. Rotan\u0131 hemen se\xE7."

@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using IronCaravan.Simulation;
+using UnityEngine;
+
+/// <summary>Hız kolunu simülasyona iletir ve tren parçalarını raya yerleştirir.</summary>
+public class PrototypeTrain : MonoBehaviour
+{
+    [Header("Ray (sahnedeki rayla aynı olmalı)")]
+    [SerializeField] float halfStraight = 30f;
+    [SerializeField] float radius = 15f;
+
+    [Header("Tren")]
+    [Tooltip("Her zaman bağlı araçlar: lokomotif, tender")]
+    [SerializeField] Transform[] engineCars;
+    [SerializeField] float[] engineLengths;
+    [Tooltip("Lokomotif + tender, ton")]
+    [SerializeField] float engineWeight = 60f;
+    [Tooltip("İvme = çekiş gücü / toplam ağırlık")]
+    [SerializeField] float pullForce = 270f;
+    [SerializeField] float couplerGap = 0.5f;
+    [SerializeField] float bogieHalfSpacing = 1.6f;
+    [SerializeField] float startDistance = 25f;
+
+    readonly List<Transform> cars = new List<Transform>();
+    readonly List<float> offsets = new List<float>();
+    float lastLength;
+    ITrack track;
+    TrainMotion motion;
+    StationApproach approach;
+    float approachDirection;
+    bool leverHeld, leverBrake, limited;
+    float leverValue, minDistance, maxDistance;
+
+    const float LeverDeadZone = 0.1f;
+
+    /// <summary>Tren kendi gidip hedefte durdu.</summary>
+    public event Action Arrived;
+
+    public bool ControlsEnabled { get; set; } = true;
+    public float EngineWeight => engineWeight;
+
+    /// <summary>Lokomotifin ray üzerindeki yeri, metre.</summary>
+    public float Distance => motion.Distance;
+    public float Speed => motion == null ? 0f : motion.Speed;
+
+    void Awake()
+    {
+        track ??= new OvalTrack(halfStraight, radius);
+        motion = new TrainMotion(startDistance);
+        ClearWagons();
+        SetLoad(engineWeight);
+    }
+
+    /// <summary>Oval yerine başka bir hat kullanır. Trenin altındaki kısım değişmiyorsa tren yerinde kalır.</summary>
+    public void SetTrack(ITrack value) => track = value;
+
+    /// <summary>Treni yalnızca lokomotif ve tender kalacak şekilde sıfırlar.</summary>
+    public void ClearWagons()
+    {
+        cars.Clear();
+        offsets.Clear();
+        for (int i = 0; i < engineCars.Length; i++) AppendWagon(engineCars[i], engineLengths[i]);
+    }
+
+    /// <summary>Aracı trenin arkasına yerleştirir.</summary>
+    public void AppendWagon(Transform car, float length)
+    {
+        int last = cars.Count - 1;
+        offsets.Add(last < 0 ? 0f : NextWagonOffset(length));
+        cars.Add(car);
+        lastLength = length;
+        PlaceCars(motion.Distance);
+    }
+
+    public void SetLoad(float totalWeight) => motion.SetLoad(pullForce, totalWeight);
+
+    /// <summary>Hız kolu tutuluyor. -1 geri, 0 fren, +1 ileri.</summary>
+    public void HoldLever(float value)
+    {
+        leverHeld = true;
+        leverValue = value;
+    }
+
+    /// <summary>Hız kolu bırakıldı: tren fren yapıp durur.</summary>
+    public void ReleaseLever()
+    {
+        leverHeld = false;
+        leverBrake = true;
+    }
+
+    /// <summary>Lokomotifin gidebileceği aralığı sınırlar (açık uçlu ray için).</summary>
+    public void SetLimits(float min, float max)
+    {
+        limited = true;
+        minDistance = min;
+        maxDistance = max;
+    }
+
+    /// <summary>Treni verilen yere koyup durdurur.</summary>
+    public void StopAt(float distance)
+    {
+        motion.PlaceAt(distance);
+        PlaceCars(distance);
+    }
+
+    /// <summary>Trenin arkasına bağlanacak vagonun merkezi, lokomotiften kaç metre geride kalır.</summary>
+    public float NextWagonOffset(float length) => offsets[offsets.Count - 1] + lastLength * 0.5f + couplerGap + length * 0.5f;
+
+    /// <summary>Trene bağlı olmayan bir aracı ray üzerine koyar.</summary>
+    public void ParkOnTrack(Transform car, float distance) => PlaceCar(car, distance);
+
+    /// <summary>Treni geriden getirip verilen noktada durdurur, sonra Arrived yayınlar.</summary>
+    public void ArriveAt(float stopDistance, float approachLength, float speed, float braking)
+    {
+        ControlsEnabled = false;
+        approach = new StationApproach(approachLength, speed, braking);
+        approachDirection = 1f;
+        motion.PlaceAt(stopDistance - approachLength);
+        PlaceCars(motion.Distance);
+    }
+
+    /// <summary>Treni bulunduğu yerden hedefe (ileri veya geri) götürüp durdurur, sonra Arrived yayınlar.</summary>
+    public void DriveTo(float target, float speed, float acceleration, float braking)
+    {
+        ControlsEnabled = false;
+        float distance = target - motion.Distance;
+        approach = new StationApproach(Mathf.Abs(distance), speed, braking, acceleration);
+        approachDirection = Mathf.Sign(distance);
+    }
+
+    void Update()
+    {
+        if (approach != null)
+        {
+            motion.DriveAt(approachDirection * approach.Step(Time.deltaTime), Time.deltaTime);
+            if (approach.Finished)
+            {
+                approach = null;
+                motion.PlaceAt(motion.Distance);
+            }
+            motion.WrapDistance(track);
+            PlaceCars(motion.Distance);
+            if (approach == null) Arrived?.Invoke();
+            return;
+        }
+
+        float throttle = 0f;
+        bool brake = false;
+        if (ControlsEnabled && leverHeld)
+        {
+            brake = Mathf.Abs(leverValue) < LeverDeadZone;
+            throttle = leverValue;
+        }
+        else if (leverBrake)
+        {
+            if (motion.Speed == 0f) leverBrake = false;
+            else brake = true;
+        }
+
+        motion.Tick(throttle, brake, Time.deltaTime);
+        if (limited) motion.ClampDistance(minDistance, maxDistance);
+        motion.WrapDistance(track);
+        PlaceCars(motion.Distance);
+    }
+
+    void PlaceCars(float headDistance)
+    {
+        for (int i = 0; i < cars.Count; i++) PlaceCar(cars[i], headDistance - offsets[i]);
+    }
+
+    void PlaceCar(Transform car, float center)
+    {
+        Vector3 front = PointAt(center + bogieHalfSpacing);
+        Vector3 back = PointAt(center - bogieHalfSpacing);
+        car.SetPositionAndRotation((front + back) * 0.5f, Quaternion.LookRotation(front - back));
+    }
+
+    Vector3 PointAt(float distance)
+    {
+        track.Sample(distance, out float x, out float z);
+        return new Vector3(x, 0f, z);
+    }
+}

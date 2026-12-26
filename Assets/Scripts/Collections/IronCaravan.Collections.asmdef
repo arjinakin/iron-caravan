@@ -1,0 +1,7 @@
+{
+    "name": "IronCaravan.Collections",
+    "rootNamespace": "IronCaravan.Collections",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}
