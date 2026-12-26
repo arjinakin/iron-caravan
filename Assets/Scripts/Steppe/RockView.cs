@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Düşen kayanın görüntüsü: büyük kayanın tepesinde bekler, düşer, seker, rayı geçip yuvarlanarak gider.
-/// Büyük kaya, seçilen hattın yanına yerleştirilir. Yolun kenarında uyarı levhası vardır.
+/// Büyük kaya, seçilen hattın yanına yerleştirilir.
 /// </summary>
 public class RockView : MonoBehaviour
 {
@@ -11,9 +11,6 @@ public class RockView : MonoBehaviour
     [SerializeField] Transform rock;
     [Tooltip("Durulması gereken yeri gösteren kırmızı işaret")] [SerializeField] Transform marker;
     [Tooltip("İşaret kayadan kaç metre önde")] [SerializeField] float markerLead = 6f;
-    [Tooltip("\"Kaya düşebilir\" levhası")] [SerializeField] Transform sign;
-    [Tooltip("Levha kayadan kaç metre önde")] [SerializeField] float signLead = 45f;
-    [Tooltip("Levha rayın kaç metre yanında")] [SerializeField] float signAside = 5.5f;
 
     Vector3 railPoint;
 
@@ -22,18 +19,15 @@ public class RockView : MonoBehaviour
         cliff.gameObject.SetActive(false);
         rock.gameObject.SetActive(false);
         marker.gameObject.SetActive(false);
-        sign.gameObject.SetActive(false);
     }
 
-    /// <summary>Büyük kayayı ve levhayı seçilen hattın yanına koyar.</summary>
+    /// <summary>Büyük kayayı seçilen hattın yanına koyar.</summary>
     public void Place(RockFall fall, PrototypeTrain train)
     {
         railPoint = train.PointAt(fall.Position);
         cliff.position = railPoint;
-        sign.position = train.PointAt(fall.Position - signLead) + Vector3.forward * signAside;
         marker.position = train.PointAt(fall.Position - markerLead) + Vector3.up * 0.12f;
         cliff.gameObject.SetActive(true);
-        sign.gameObject.SetActive(true);
         Refresh(fall);
     }
 
