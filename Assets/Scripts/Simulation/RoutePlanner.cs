@@ -71,7 +71,7 @@ namespace IronCaravan.Simulation
         public RoutePlanner(int stopCount, RouteLine[] lines)
         {
             this.stopCount = stopCount;
-            this.lines = lines;
+            this.lines = (RouteLine[])lines.Clone(); // SetMinutes çağıranın dizisini bozmasın
             firstLine = new int[stopCount + 1];
             foreach (RouteLine line in lines)
             {
@@ -94,6 +94,14 @@ namespace IronCaravan.Simulation
             closed = new bool[stopCount];
             frontier = new RingQueue<int>(Math.Max(1, stopCount));
             open = new MinHeap<int>(Math.Max(1, stopCount));
+        }
+
+        /// <summary>Hattın süresini değiştirir (fırtına gibi). Sonraki hesaplar yeni süreyi kullanır. O(1).</summary>
+        public void SetMinutes(int line, float value)
+        {
+            if (!(value >= 0f)) throw new ArgumentOutOfRangeException(nameof(value));
+            RouteLine old = lines[line];
+            lines[line] = new RouteLine(old.From, old.To, value, old.Cost);
         }
 
         /// <summary>Başlangıçtan ulaşılabilen durakları işaretler. BFS.</summary>

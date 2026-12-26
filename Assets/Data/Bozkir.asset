@@ -33,3 +33,12 @@ MonoBehaviour:
   turretRange: 25
   turretReload: 1.5
   turretAim: 0.3
+  stormDelay: 3
+  stormMap: {fileID: 11400000, guid: 0508cbeee686a154b98cb2079b3af625, type: 2}
+  stormLine: 0
+  stormMinutes: 12
+  stormTopSpeed: 7
+  lightningInterval: 6
+  rockWarnDistance: 35
+  rockClearDelay: 3
+  rewindSpeed: 2.5

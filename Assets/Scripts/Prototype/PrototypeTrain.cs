@@ -43,6 +43,14 @@ public class PrototypeTrain : MonoBehaviour
     /// <summary>Lokomotifin ray üzerindeki yeri, metre.</summary>
     public float Distance => motion.Distance;
     public float Speed => motion == null ? 0f : motion.Speed;
+    public float Braking => motion.Braking;
+
+    /// <summary>İleri en yüksek hız, m/s. Fırtınada düşer.</summary>
+    public float TopSpeed
+    {
+        get => motion.MaxForward;
+        set => motion.MaxForward = value;
+    }
 
     void Awake()
     {
@@ -146,8 +154,8 @@ public class PrototypeTrain : MonoBehaviour
     {
         ControlsEnabled = false;
         float distance = target - motion.Distance;
-        approach = new StationApproach(Mathf.Abs(distance), speed, braking, acceleration);
         approachDirection = Mathf.Sign(distance);
+        approach = new StationApproach(Mathf.Abs(distance), speed, braking, acceleration, motion.Speed * approachDirection);
     }
 
     void Update()
@@ -197,7 +205,8 @@ public class PrototypeTrain : MonoBehaviour
         car.SetPositionAndRotation((front + back) * 0.5f, Quaternion.LookRotation(front - back));
     }
 
-    Vector3 PointAt(float distance)
+    /// <summary>Ray üzerindeki noktanın dünyadaki yeri.</summary>
+    public Vector3 PointAt(float distance)
     {
         track.Sample(distance, out float x, out float z);
         return new Vector3(x, 0f, z);

@@ -4,17 +4,18 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Bozkır akışı (demo 3.5): savunmasız ilk saldırı → kopan vagonları geri bağla →
-/// karakolda taret vagonunu tak → ikinci saldırıda taret kendisi ateş eder → hattın sonu.
+/// karakolda taret vagonunu tak → ikinci saldırıda taret kendisi ateş eder → fırtına (StormSection).
 /// </summary>
 public class SteppeController : LevelController
 {
-    enum Step { Arriving, Riding, FirstRaid, ToOutpost, AtOutpost, Attaching, WithTurret, SecondRaid, ToFinish, Done }
+    enum Step { Arriving, Riding, FirstRaid, ToOutpost, AtOutpost, Attaching, WithTurret, SecondRaid, ToStorm, Storm }
 
     [SerializeField] SteppeDefinition steppe;
     [SerializeField] PrototypeTrain train;
     [SerializeField] HintBox hint;
     [SerializeField] ThrottleLever lever;
     [SerializeField] RaidView raidView;
+    [Tooltip("Haydutlardan sonrası")] [SerializeField] StormSection storm;
     [Tooltip("Taret dahil, bu sahnedeki bütün vagonlar")] [SerializeField] WagonView[] wagons;
 
     [Header("Hat (ray üzerinde metre)")]
@@ -25,7 +26,6 @@ public class SteppeController : LevelController
     [SerializeField] float outpostAt = 560f;
     [SerializeField] float stopTolerance = 3f;
     [SerializeField] float secondRaidAt = 620f;
-    [SerializeField] float finishAt = 1000f;
 
     [Header("Karakol")]
     [SerializeField] WagonView turretWagon;
@@ -77,7 +77,7 @@ public class SteppeController : LevelController
     }
 
     /// <summary>Taret takılmadan karakol geçilmez.</summary>
-    float ForwardLimit => step < Step.WithTurret ? outpostAt + stopTolerance * 3f : finishAt + 40f;
+    float ForwardLimit => step < Step.WithTurret ? outpostAt + stopTolerance * 3f : storm.SwitchStop;
 
     void Update()
     {
@@ -100,10 +100,10 @@ public class SteppeController : LevelController
                 if (train.Distance >= secondRaidAt)
                     BeginRaid(Step.SecondRaid, steppe.secondRaid, "Aynı haydutlar yine geliyor! Bu kez taretin var.");
                 break;
-            case Step.ToFinish:
-                if (loose != null || train.Distance < finishAt) return;
-                step = Step.Done;
-                hint.Show("Bozkır geçildi! Sıradaki durak: Manevra (yapım aşamasında).");
+            case Step.ToStorm:
+                if (loose != null) return;
+                step = Step.Storm;
+                storm.Begin(lineStart);
                 break;
         }
     }
@@ -130,7 +130,7 @@ public class SteppeController : LevelController
         if (step == Step.FirstRaid) step = Step.ToOutpost;
         else
         {
-            step = Step.ToFinish;
+            step = Step.ToStorm;
             if (loose == null) hint.Show("Haydutlar bitti! Yola devam.");
         }
     }
