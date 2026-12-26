@@ -7,8 +7,8 @@ public class SteppeTests
 {
     const float Dt = 0.02f;
 
-    // Data/Bozkir.asset içindeki ikinci saldırıyla aynı ayarlar.
-    static RaidSettings SecondRaid => new RaidSettings
+    // Mantığı zorlayan kalabalık saldırı; oyundaki saldırı 3 kişiliktir.
+    static RaidSettings CrowdedRaid => new RaidSettings
     {
         count = 8, groupSize = 4, spacing = 0.2f, groupPause = 8f,
         startGap = 45f, speed = 17f, cutTime = 1f, fleeDuration = 3f
@@ -89,7 +89,7 @@ public class SteppeTests
     [Test]
     public void Raid_ArrivesInOrder_AndGroupsWait()
     {
-        var raid = new BanditRaid(SecondRaid);
+        var raid = new BanditRaid(CrowdedRaid);
         raid.Tick(Dt, 0f, 10f, true);
         Assert.AreEqual(BanditState.Riding, raid[0].State);
         Assert.AreEqual(BanditState.Waiting, raid[1].State);
@@ -102,7 +102,7 @@ public class SteppeTests
     [Test]
     public void Raid_WithoutTurret_CutsOnce_ThenFlees()
     {
-        RaidSettings settings = SecondRaid;
+        RaidSettings settings = CrowdedRaid;
         settings.count = settings.groupSize = 3;
         var raid = new BanditRaid(settings);
         int cuts = 0;
@@ -117,7 +117,7 @@ public class SteppeTests
     [Test]
     public void Raid_NoNewBandits_WhileWagonsAreLoose()
     {
-        var raid = new BanditRaid(SecondRaid);
+        var raid = new BanditRaid(CrowdedRaid);
         for (float t = 0f; t < 30f; t += Dt) raid.Tick(Dt, 0f, 12f, false);
         Assert.AreEqual(BanditState.Waiting, raid[0].State);
         Assert.IsFalse(raid.IsOver);
@@ -126,7 +126,7 @@ public class SteppeTests
     [Test]
     public void Turret_ShootsFirstSeenFirst_AndReloads()
     {
-        var raid = new BanditRaid(SecondRaid);
+        var raid = new BanditRaid(CrowdedRaid);
         var turret = new TurretLogic(1000f, 1.5f, 0.3f);
         float lastShot = -10f;
         int expected = 0;
@@ -145,7 +145,7 @@ public class SteppeTests
     [Test]
     public void Turret_SkipsDeadTarget_AndIgnoresFarOnes()
     {
-        var raid = new BanditRaid(SecondRaid);
+        var raid = new BanditRaid(CrowdedRaid);
         for (float t = 0f; t < 0.5f; t += Dt) raid.Tick(Dt, 0f, 1000f, true);
         Assert.IsNull(new TurretLogic(5f, 1f, 0f).Tick(Dt, 500f, raid));
 
@@ -158,9 +158,9 @@ public class SteppeTests
     }
 
     // Trenin ölçüleri: bağlantı 13 m, taret 27 m, arka uç 29,5 m geride.
-    static int SimulateCuts(float trainSpeed)
+    static int SimulateCuts(RaidSettings settings, float trainSpeed)
     {
-        var raid = new BanditRaid(SecondRaid);
+        var raid = new BanditRaid(settings);
         var turret = new TurretLogic(25f, 1.5f, 0.3f);
         float train = 0f;
         int cuts = 0;
@@ -174,10 +174,22 @@ public class SteppeTests
         return cuts;
     }
 
+    // Data/Bozkir.asset içindeki ikinci saldırıyla aynı ayarlar: üç haydut da vurulur.
+    [TestCase(0f)]
+    [TestCase(7f)]
+    [TestCase(14f)]
+    public void GameRaid_IsAlwaysStoppedByTurret(float trainSpeed)
+    {
+        RaidSettings settings = CrowdedRaid;
+        settings.count = settings.groupSize = 3;
+        settings.spacing = 0.5f;
+        Assert.AreEqual(0, SimulateCuts(settings, trainSpeed));
+    }
+
     [Test]
     public void FastTrain_IsProtected_StandingTrain_IsNot()
     {
-        Assert.AreEqual(0, SimulateCuts(13f));
-        Assert.Greater(SimulateCuts(0f), 0);
+        Assert.AreEqual(0, SimulateCuts(CrowdedRaid, 13f));
+        Assert.Greater(SimulateCuts(CrowdedRaid, 0f), 0);
     }
 }

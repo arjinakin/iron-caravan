@@ -14,30 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StationDefinition
   displayName: "Tuzkaya \u0130stasyonu"
   passengers:
+  - name: Hamal
+    fare: 25
+    patience: 60
+    color: {r: 0.25, g: 0.4, b: 0.55, a: 1}
   - name: "Kad\u0131n yolcu"
     fare: 25
     patience: 60
     color: {r: 0.45, g: 0.2, b: 0.45, a: 1}
-  - name: Hamal
-    fare: 25
-    patience: 8
-    color: {r: 0.25, g: 0.4, b: 0.55, a: 1}
   - name: "T\xFCccar"
     fare: 25
     patience: 60
     color: {r: 0.3, g: 0.45, b: 0.25, a: 1}
-  - name: "\xC7ift\xE7i"
-    fare: 25
-    patience: 60
-    color: {r: 0.55, g: 0.4, b: 0.2, a: 1}
-  - name: "\xD6\u011Fretmen"
-    fare: 25
-    patience: 60
-    color: {r: 0.2, g: 0.3, b: 0.35, a: 1}
-  - name: Madenci
-    fare: 25
-    patience: 60
-    color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   vip:
     name: Vali
     fare: 75

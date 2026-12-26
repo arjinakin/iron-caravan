@@ -32274,8 +32274,8 @@ MonoBehaviour:
   laneDistance: 3.4
   laneSpacing: 1.8
   fleeSpeed: 9
-  banditPoolSize: 8
-  dustPoolSize: 48
+  banditPoolSize: 3
+  dustPoolSize: 24
 --- !u!4 &745609629
 Transform:
   m_ObjectHideFlags: 0
@@ -32682,7 +32682,7 @@ MonoBehaviour:
   outpostAt: 560
   stopTolerance: 3
   secondRaidAt: 620
-  finishAt: 1000
+  finishAt: 850
   turretWagon: {fileID: 1595082234}
   turretView: {fileID: 1595082233}
   stopLine: {fileID: 102705720}

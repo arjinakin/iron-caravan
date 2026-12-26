@@ -98,7 +98,7 @@ public class SteppeController : LevelController
                 break;
             case Step.WithTurret:
                 if (train.Distance >= secondRaidAt)
-                    BeginRaid(Step.SecondRaid, steppe.secondRaid, "Yine geliyorlar! Hızlı git, taret onları vursun.");
+                    BeginRaid(Step.SecondRaid, steppe.secondRaid, "Aynı haydutlar yine geliyor! Bu kez taretin var.");
                 break;
             case Step.ToFinish:
                 if (loose != null || train.Distance < finishAt) return;

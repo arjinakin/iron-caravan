@@ -22,9 +22,9 @@ MonoBehaviour:
     cutTime: 1
     fleeDuration: 3
   secondRaid:
-    count: 8
-    groupSize: 4
-    spacing: 0.2
+    count: 3
+    groupSize: 3
+    spacing: 0.5
     groupPause: 8
     startGap: 45
     speed: 17

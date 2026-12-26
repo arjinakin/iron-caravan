@@ -32,7 +32,6 @@ public class StationController : LevelController
     [SerializeField] Transform entrance;
     [SerializeField] Transform trainDoor;
     [Tooltip("İki biniş arasındaki en kısa süre, saniye")] [SerializeField] float boardingTime = 1f;
-    [Tooltip("Vagon dolunca yazının ekranda kalacağı süre, saniye")] [SerializeField] float fullPause = 2.5f;
 
     [Header("Diğer ekranlar")]
     [SerializeField] CargoPanel cargoPanel;
@@ -48,7 +47,6 @@ public class StationController : LevelController
     int fares, boarded;
     float travelDistance;
     float nextBoarding;
-    bool vipArrived;
 
     void Awake()
     {
@@ -86,8 +84,7 @@ public class StationController : LevelController
         bool full = boarded >= state.Seats;
         boardButton.interactable = ready && !full && platform.WaitingCount > 0;
         if (!full && platform.WaitingCount > 0) return;
-        if (!full && !vipArrived) BringVip();
-        else if (ready) BeginLoading();
+        if (ready) BeginLoading();
     }
 
     void BeginBoarding()
@@ -95,8 +92,9 @@ public class StationController : LevelController
         step = Step.Boarding;
         platformPanel.SetActive(true);
         for (int i = 0; i < station.passengers.Length; i++) Arrive(station.passengers[i], figures[i], false);
+        Arrive(station.vip, figures[station.passengers.Length], true);
         RefreshQueue();
-        hint.Show("İlk gelen ilk biner. Sabrı biten yolcu gider!");
+        hint.Show("İlk gelen ilk biner. " + station.vip.name + " özel yolcu, sıranın önüne geçer.");
     }
 
     void Arrive(StationDefinition.PassengerEntry entry, PassengerFigure figure, bool isVip)
@@ -106,14 +104,6 @@ public class StationController : LevelController
         waiting.Insert(isVip ? 0 : waiting.Count, passenger);
         figureOf[passenger] = figure;
         figure.Appear(entrance.position, entry.color);
-    }
-
-    void BringVip()
-    {
-        vipArrived = true;
-        Arrive(station.vip, figures[station.passengers.Length], true);
-        RefreshQueue();
-        hint.Show(station.vip.name + " geldi. Özel yolcu sıranın önüne geçer.");
     }
 
     void BoardNext()
@@ -127,12 +117,6 @@ public class StationController : LevelController
         waiting.Remove(passenger);
         figureOf[passenger].WalkAwayTo(trainDoor.position);
         RefreshQueue();
-        if (!vipArrived) BringVip();
-        else if (boarded >= state.Seats && waiting.Count > 0)
-        {
-            nextBoarding = Time.time + fullPause;
-            hint.Show("Vagon doldu, " + waiting.Count + " kişi kaldı. Geliştirirsen daha çok yolcu biner.");
-        }
     }
 
     void RemoveLeavers()
