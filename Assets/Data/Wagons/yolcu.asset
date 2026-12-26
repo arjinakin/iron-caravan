@@ -18,7 +18,7 @@ MonoBehaviour:
   length: 5
   carriesPassengers: 1
   fixedToTrain: 1
-  baseCapacity: 3
+  baseCapacity: 2
   capacityStep: 2
   baseCost: 100
   costStep: 50
