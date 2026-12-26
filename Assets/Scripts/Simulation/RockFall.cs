@@ -2,105 +2,126 @@ using System;
 
 namespace IronCaravan.Simulation
 {
-    public enum RockState { Waiting, Coming, Blocking, Leaving, Gone }
+    public enum RockState { Waiting, Falling, Gone }
 
     /// <summary>
-    /// Tepeden yuvarlanıp rayın üstünde duran kaya. İlkinde, yola tam tren gelirken varacak şekilde yola çıkar;
-    /// yeri öğrenildikten sonra (geri sarınca) erken yuvarlanır ki tren durabilsin. Her adım O(1).
+    /// Büyük bir kayanın tepesinden düşüp seken, rayı geçen ve öbür yana yuvarlanıp giden kaya. Rayda durmaz.
+    /// Tren gelirken, raya trenden hemen önce varacak şekilde kopar: hızlı giden çarpar, çok yavaş giden kurtulur.
+    /// Yakınında duran trenin önünden de geçer. Her adım O(1).
     /// </summary>
     public sealed class RockFall
     {
-        public const float TravelTime = 1.6f; // tepeden raya
-        public const float LeaveTime = 1.4f;  // raydan kenara
         public const float Radius = 1.4f;
-        const float MinLead = 2.5f; // yavaş giden tren bu arada durabilir
-        const float LeadShare = 0.25f;  // vardığında trenle arası, durma mesafesinin ne kadarı olsun
-        const float BrakeShare = 0.25f; // yolun son ne kadarında yavaşlar
+        public const float CliffHeight = 7f;
+        public const float StartAcross = 12.5f; // rayın ortasından uzaklık, metre
+        const float EdgeAcross = 10f;
+        const float EndAcross = -22f;
+        const float Gravity = 9.81f;
+        const float TipTime = 0.8f;             // tepede kenara yuvarlanma
+        const float FallSpeed = 2f * (StartAcross - EdgeAcross) / TipTime;
+        const float FirstHopSpeed = 5.5f, FirstHopLift = 3.2f;
+        const float SecondHopSpeed = 5f, SecondHopLift = 1.6f;
+        const float RollDrag = 0.4f;
+        const float TrackHalfWidth = 2.6f;      // tren + kaya yarı genişliği
+        const float MinLead = 3.5f;             // raya vardığında trenle arası, metre
+        const float StoppedSpeed = 0.1f;
 
-        readonly float warnDistance, trainBraking;
+        static readonly float FallTime = (float)Math.Sqrt(2f * CliffHeight / Gravity);
+        const float FirstHopTime = 2f * FirstHopLift / Gravity;
+        const float SecondHopTime = 2f * SecondHopLift / Gravity;
+
+        /// <summary>Koptuktan kaç saniye sonra raya varır.</summary>
+        public static readonly float ReachTime = TipTime + FallTime;
+
+        readonly float stopDistance;
 
         public RockState State { get; private set; }
         /// <summary>Bulunduğu durumda geçen süre, saniye.</summary>
         public float Age { get; private set; }
-        /// <summary>Kayanın duracağı yer, ray üzerinde metre.</summary>
+        /// <summary>Kayanın geçeceği yer, ray üzerinde metre.</summary>
         public float Position { get; }
-        /// <summary>Oyuncu kayanın nereye geleceğini biliyor.</summary>
+        /// <summary>Oyuncu kayanın nereden geçeceğini biliyor.</summary>
         public bool Known { get; private set; }
+        /// <summary>Rayın ortasından uzaklık, metre; artı kayalık tarafı, eksi öbür yan.</summary>
+        public float Across { get; private set; }
+        /// <summary>Kayanın altının yerden yüksekliği, metre.</summary>
+        public float Height { get; private set; }
 
-        public RockFall(float position, float warnDistance, float trainBraking)
+        public bool OnTrack => State == RockState.Falling && Math.Abs(Across) < TrackHalfWidth;
+        public bool Crossed => State == RockState.Gone || Across <= -TrackHalfWidth;
+
+        /// <param name="stopDistance">Tren bu kadar yakında durursa kaya yine düşer, metre</param>
+        public RockFall(float position, float stopDistance)
         {
-            if (trainBraking <= 0f) throw new ArgumentOutOfRangeException(nameof(trainBraking));
             Position = position;
-            this.warnDistance = warnDistance;
-            this.trainBraking = trainBraking;
+            this.stopDistance = stopDistance;
+            Move();
         }
 
-        /// <summary>Trenin burnu ile rayda duran kaya arasındaki boşluk, metre.</summary>
+        /// <summary>Trenin burnu ile kayanın geçeceği yer arasındaki boşluk, metre.</summary>
         public float GapTo(float nose) => Position - Radius - nose;
 
-        /// <summary>Tepeden raya giden yolun ne kadarı bitti, 0-1. Yokuşta hızlanır, sonunda yavaşlayıp durur.</summary>
-        public float Travel
+        /// <returns>Tren ile kaya çarpıştıysa true.</returns>
+        public bool Tick(float deltaTime, float tail, float nose, float speed)
         {
-            get
+            if (State == RockState.Gone) return false;
+            if (State == RockState.Waiting)
             {
-                if (State == RockState.Waiting) return 0f;
-                if (State != RockState.Coming) return 1f;
-                float time = Math.Min(1f, Age / TravelTime);
-                float speeding = time / (1f - BrakeShare);
-                if (speeding <= 1f) return (1f - BrakeShare) * speeding * speeding;
-                float left = (1f - time) / BrakeShare;
-                return 1f - BrakeShare * left * left;
+                float gap = GapTo(nose);
+                bool stoppedNear = Math.Abs(speed) < StoppedSpeed && gap <= stopDistance;
+                if (stoppedNear || gap <= Math.Max(0f, speed) * ReachTime + MinLead) Restore(RockState.Falling, 0f);
+                return false;
             }
-        }
-
-        /// <returns>Tren kayaya çarptıysa true.</returns>
-        public bool Tick(float deltaTime, float nose, float speed)
-        {
             Age += deltaTime;
-            switch (State)
-            {
-                case RockState.Waiting:
-                    if (GapTo(nose) <= StartGap(speed)) Enter(RockState.Coming);
-                    return false;
-                case RockState.Coming:
-                    if (Age >= TravelTime) Enter(RockState.Blocking);
-                    return false;
-                case RockState.Blocking:
-                    return GapTo(nose) <= 0f;
-                case RockState.Leaving:
-                    if (Age >= LeaveTime) Enter(RockState.Gone);
-                    return false;
-                default:
-                    return false;
-            }
-        }
-
-        /// <summary>Tren kaç metre kala kaya yuvarlanmaya başlar.</summary>
-        float StartGap(float speed)
-        {
-            if (Known) return warnDistance;
-            float stopping = speed * speed / (2f * trainBraking);
-            return speed * TravelTime + Math.Max(MinLead, stopping * LeadShare);
+            Move();
+            if (Across <= EndAcross) State = RockState.Gone;
+            return OnTrack && GapTo(nose) <= 0f && tail <= Position + Radius;
         }
 
         public void Reveal() => Known = true;
-
-        public void RollAside()
-        {
-            if (State == RockState.Blocking) Enter(RockState.Leaving);
-        }
 
         /// <summary>Geri sarmada eski haline döner; öğrenilen yer unutulmaz.</summary>
         public void Restore(RockState state, float age)
         {
             State = state;
             Age = age;
+            Move();
         }
 
-        void Enter(RockState state)
+        /// <summary>Kenara yuvarlanma → serbest düşüş → iki sekme → yavaşlayan yuvarlanma.</summary>
+        void Move()
         {
-            State = state;
-            Age = 0f;
+            Height = 0f;
+            float time = State == RockState.Waiting ? 0f : Age;
+            if (time < TipTime)
+            {
+                Height = CliffHeight;
+                Across = StartAcross - (StartAcross - EdgeAcross) * time * time / (TipTime * TipTime);
+                return;
+            }
+            time -= TipTime;
+            Across = EdgeAcross - FallSpeed * Math.Min(time, FallTime);
+            if (time < FallTime)
+            {
+                Height = CliffHeight - 0.5f * Gravity * time * time;
+                return;
+            }
+            time -= FallTime;
+            Across -= FirstHopSpeed * Math.Min(time, FirstHopTime);
+            if (time < FirstHopTime)
+            {
+                Height = (FirstHopLift - 0.5f * Gravity * time) * time;
+                return;
+            }
+            time -= FirstHopTime;
+            Across -= SecondHopSpeed * Math.Min(time, SecondHopTime);
+            if (time < SecondHopTime)
+            {
+                Height = (SecondHopLift - 0.5f * Gravity * time) * time;
+                return;
+            }
+            time = Math.Min(time - SecondHopTime, SecondHopSpeed / RollDrag);
+            Across -= (SecondHopSpeed - 0.5f * RollDrag * time) * time;
         }
     }
 }

@@ -2,64 +2,53 @@ using IronCaravan.Simulation;
 using UnityEngine;
 
 /// <summary>
-/// Kayanın görüntüsü: tepede bekler, patikadan aşağı yuvarlanır, rayda durur, sonra öbür yana yuvarlanır.
-/// Patika bir tepe parçasıdır; rayda kayanın duracağı noktaya yerleştirilir.
+/// Düşen kayanın görüntüsü: büyük kayanın tepesinde bekler, düşer, seker, rayı geçip yuvarlanarak gider.
+/// Büyük kaya, seçilen hattın yanına yerleştirilir. Yolun kenarında uyarı levhası vardır.
 /// </summary>
 public class RockView : MonoBehaviour
 {
-    [Tooltip("Tepe ve patika; başlangıç noktası rayda kayanın duracağı yer")] [SerializeField] Transform slope;
-    [Tooltip("Kayanın merkezinin izlediği yol: tepeden raya")] [SerializeField] Transform[] pathPoints;
+    [Tooltip("Kayanın düştüğü büyük kaya; başlangıç noktası rayda kayanın geçeceği yer")] [SerializeField] Transform cliff;
     [SerializeField] Transform rock;
     [Tooltip("Durulması gereken yeri gösteren kırmızı işaret")] [SerializeField] Transform marker;
-    [Tooltip("Raydan kalkınca kaç metre öteye yuvarlansın")] [SerializeField] float leaveDistance = 7f;
     [Tooltip("İşaret kayadan kaç metre önde")] [SerializeField] float markerLead = 6f;
+    [Tooltip("\"Kaya düşebilir\" levhası")] [SerializeField] Transform sign;
+    [Tooltip("Levha kayadan kaç metre önde")] [SerializeField] float signLead = 45f;
+    [Tooltip("Levha rayın kaç metre yanında")] [SerializeField] float signAside = 5.5f;
 
-    float[] lengths; // yolun başından her noktaya kadar, metre
-    Vector3 direction, rollAxis;
-
-    float PathLength => lengths[lengths.Length - 1];
+    Vector3 railPoint;
 
     void Awake()
     {
-        slope.gameObject.SetActive(false);
+        cliff.gameObject.SetActive(false);
         rock.gameObject.SetActive(false);
         marker.gameObject.SetActive(false);
+        sign.gameObject.SetActive(false);
     }
 
-    /// <summary>Tepeyi seçilen hattın yanına koyar.</summary>
-    public void Place(Vector3 railPoint)
+    /// <summary>Büyük kayayı ve levhayı seçilen hattın yanına koyar.</summary>
+    public void Place(RockFall fall, PrototypeTrain train)
     {
-        slope.position = railPoint;
-        slope.gameObject.SetActive(true);
-        rock.gameObject.SetActive(true);
-        lengths = new float[pathPoints.Length];
-        for (int i = 1; i < pathPoints.Length; i++)
-            lengths[i] = lengths[i - 1] + Vector3.Distance(pathPoints[i - 1].position, pathPoints[i].position);
-        direction = Vector3.ProjectOnPlane(pathPoints[pathPoints.Length - 1].position - pathPoints[0].position, Vector3.up).normalized;
-        rollAxis = Vector3.Cross(Vector3.up, direction);
+        railPoint = train.PointAt(fall.Position);
+        cliff.position = railPoint;
+        sign.position = train.PointAt(fall.Position - signLead) + Vector3.forward * signAside;
+        marker.position = train.PointAt(fall.Position - markerLead) + Vector3.up * 0.12f;
+        cliff.gameObject.SetActive(true);
+        sign.gameObject.SetActive(true);
+        Refresh(fall);
     }
 
-    public void Refresh(RockFall fall, PrototypeTrain train)
+    public void Refresh(RockFall fall)
     {
-        bool marked = fall.Known && fall.State != RockState.Gone;
-        if (marker.gameObject.activeSelf != marked) marker.gameObject.SetActive(marked);
-        if (marked) marker.position = train.PointAt(fall.Position - markerLead) + Vector3.up * 0.12f;
-
-        float rolled = fall.Travel * PathLength;
-        Vector3 position = PointAt(rolled);
-        float leaving = fall.State == RockState.Leaving ? Mathf.SmoothStep(0f, 1f, fall.Age / RockFall.LeaveTime)
-            : fall.State == RockState.Gone ? 1f : 0f;
-        rolled += leaving * leaveDistance;
-        rock.position = position + direction * (leaving * leaveDistance);
-        // Kaymadan yuvarlanma: gidilen yol / yarıçap kadar döner.
-        rock.rotation = Quaternion.AngleAxis(rolled / RockFall.Radius * Mathf.Rad2Deg, rollAxis);
+        SetActive(marker, fall.Known && !fall.Crossed);
+        SetActive(rock, fall.State != RockState.Gone);
+        rock.position = railPoint + new Vector3(0f, fall.Height + RockFall.Radius, fall.Across);
+        // Gidilen yol / yarıçap kadar döner.
+        float turned = (RockFall.StartAcross - fall.Across) / RockFall.Radius * Mathf.Rad2Deg;
+        rock.rotation = Quaternion.AngleAxis(turned, Vector3.left);
     }
 
-    Vector3 PointAt(float distance)
+    static void SetActive(Transform item, bool active)
     {
-        int i = 1;
-        while (i < lengths.Length - 1 && lengths[i] < distance) i++;
-        return Vector3.Lerp(pathPoints[i - 1].position, pathPoints[i].position,
-            Mathf.InverseLerp(lengths[i - 1], lengths[i], distance));
+        if (item.gameObject.activeSelf != active) item.gameObject.SetActive(active);
     }
 }

@@ -15,6 +15,7 @@ public class SteppeController : LevelController
     [SerializeField] HintBox hint;
     [SerializeField] ThrottleLever lever;
     [SerializeField] RaidView raidView;
+    [Tooltip("Haydutlar varken geniş açıya geçer")] [SerializeField] PrototypeFollowCamera followCamera;
     [Tooltip("Haydutlardan sonrası")] [SerializeField] StormSection storm;
     [Tooltip("\"Bozkır'a geldin\" yazısı")] [SerializeField] PlaceBanner banner;
     [Tooltip("Taret dahil, bu sahnedeki bütün vagonlar")] [SerializeField] WagonView[] wagons;
@@ -91,6 +92,7 @@ public class SteppeController : LevelController
         }
         if (loose != null) UpdateLoose(deltaTime);
         if (raid != null) UpdateRaid(deltaTime);
+        followCamera.Wide = raid != null || loose != null;
 
         switch (step)
         {

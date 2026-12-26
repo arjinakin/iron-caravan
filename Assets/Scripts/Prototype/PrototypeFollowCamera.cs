@@ -6,6 +6,9 @@ public class PrototypeFollowCamera : MonoBehaviour
     [SerializeField] Transform target;
     [SerializeField] Vector3 offset = new Vector3(0f, 14f, -20f);
     [SerializeField] float smoothTime = 0.3f;
+    [Tooltip("Geniş açı: trenin arkası da görünsün diye geri çekilir (haydut saldırısı)")]
+    [SerializeField] Vector3 wideOffset = new Vector3(-14f, 18f, -25.7f);
+    [Tooltip("Geniş açıya geçme ve geri dönme süresi, saniye")] [SerializeField] float wideTime = 2.5f;
     [Tooltip("Açıksa kamera hedef bu x değerine gelene kadar orada bekler; tren ekrana yandan girer")]
     [SerializeField] bool waitForTarget;
     [SerializeField] float waitX;
@@ -18,6 +21,10 @@ public class PrototypeFollowCamera : MonoBehaviour
     Quaternion ownRotation;
     float resumeLeft; // 1: önceki sahnenin açısı, 0: kendi açısı
     float lookAhead, lookAheadGoal;
+    float wide; // 0: normal açı, 1: geniş açı
+
+    /// <summary>true iken geniş açıya geçer, false olunca normal açıya döner.</summary>
+    public bool Wide { get; set; }
 
     /// <summary>Kamerayı +x yönünde ileri kaydırır; trenin önündeki yol daha çok görünür.</summary>
     public void LookAhead(float metres) => lookAheadGoal = metres;
@@ -54,7 +61,8 @@ public class PrototypeFollowCamera : MonoBehaviour
         Vector3 goal = target.position;
         if (waitForTarget) goal.x = Mathf.Max(goal.x, waitX);
         goal.x += lookAhead;
-        return goal + Vector3.Lerp(offset, resumed.Offset, Mathf.SmoothStep(0f, 1f, resumeLeft));
+        Vector3 own = Vector3.Lerp(offset, wideOffset, Mathf.SmoothStep(0f, 1f, wide));
+        return goal + Vector3.Lerp(own, resumed.Offset, Mathf.SmoothStep(0f, 1f, resumeLeft));
     }
 
     void LateUpdate()
@@ -65,6 +73,7 @@ public class PrototypeFollowCamera : MonoBehaviour
             resumeLeft = Mathf.Max(0f, resumeLeft - Time.deltaTime / resumeTime);
             transform.rotation = Quaternion.Slerp(ownRotation, resumed.Rotation, Mathf.SmoothStep(0f, 1f, resumeLeft));
         }
+        wide = Mathf.MoveTowards(wide, Wide ? 1f : 0f, Time.deltaTime / wideTime);
         lookAhead = Mathf.MoveTowards(lookAhead, lookAheadGoal, 8f * Time.deltaTime);
         transform.position = Vector3.SmoothDamp(transform.position, Goal(), ref velocity, smoothTime);
     }

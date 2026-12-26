@@ -39,6 +39,6 @@ MonoBehaviour:
   stormMinutes: 12
   stormTopSpeed: 7
   lightningInterval: 6
-  rockWarnDistance: 45
-  rockClearDelay: 3
+  rockWarnDistance: 90
+  rockStopDistance: 20
   rewindSpeed: 2.5

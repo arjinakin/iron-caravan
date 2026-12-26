@@ -22,7 +22,7 @@ public class SteppeDefinition : ScriptableObject
     [Tooltip("İki şimşek arası, saniye")] public float lightningInterval = 6f;
 
     [Header("Kaya")]
-    [Tooltip("Yeri bilinen kaya, tren kaç metre yaklaşınca yuvarlansın")] public float rockWarnDistance = 45f;
-    [Tooltip("Tren durduktan kaç saniye sonra kenara yuvarlansın")] public float rockClearDelay = 3f;
+    [Tooltip("Ekrandaki uyarı kaç metre kala çıksın")] public float rockWarnDistance = 90f;
+    [Tooltip("Tren bu kadar yakında durursa kaya düşüp önünden geçer, metre")] public float rockStopDistance = 20f;
     [Tooltip("Geri sarma normal akışın kaç katı hızlı")] public float rewindSpeed = 2.5f;
 }
