@@ -23,7 +23,8 @@ public class CanyonController : LevelController
     [Tooltip("Izgaradan önceki ve sonraki düz rayın uzunluğu")] [SerializeField] float bankLength = 150f;
     [Tooltip("Lokomotifin ortası rayın ucundan kaç metre geride dursun")] [SerializeField] float noseMargin = 5f;
     [Tooltip("Tren karşıda kaç metre ilerleyip dursun")] [SerializeField] float exitLength = 32f;
-    [Tooltip("Devam'a basınca kaç metre gidilince yükleme ekranı gelsin")] [SerializeField] float leaveLength = 30f;
+    [Tooltip("Devam'a basınca kaç metre gidilince Bozkır sahnesine geçilsin (kanyon ekrandan çıkmış olmalı)")] [SerializeField] float leaveLength = 165f;
+    [SerializeField] float leaveSpeed = 14f;
     [SerializeField] float speed = 8f;
     [SerializeField] float acceleration = 3f;
     [SerializeField] float braking = 4f;
@@ -234,8 +235,9 @@ public class CanyonController : LevelController
     {
         resultPanel.gameObject.SetActive(false);
         step = Step.Leaving;
-        // Hedef uzakta: yükleme ekranı gelirken tren hâlâ gidiyor olur.
-        train.DriveTo(finishDistance + leaveLength * 3f, speed, acceleration, braking);
+        journey.Preload();
+        // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
+        train.DriveTo(finishDistance + leaveLength * 3f, leaveSpeed, acceleration, braking);
         hint.Show("Kanyon geçildi! Sıradaki durak: Bozkır.");
     }
 

@@ -26,7 +26,8 @@ public class LevelStart : MonoBehaviour
         if (!begun) Begin(CreateTestState());
     }
 
-    public void Begin(JourneyState state)
+    /// <param name="handoff">Yükleme ekranı olmadan gelindiyse önceki sahnenin görüntüsü</param>
+    public void Begin(JourneyState state, SceneHandoff? handoff = null)
     {
         begun = true;
         train.ClearWagons();
@@ -38,8 +39,9 @@ public class LevelStart : MonoBehaviour
             train.AppendWagon(view.transform, node.Length);
         }
         train.SetLoad(train.EngineWeight + state.Chain.TotalWeight);
-        train.ArriveAt(stopDistance, approachLength, approachSpeed, approachBraking);
-        followCamera.SnapToTarget();
+        train.ArriveAt(stopDistance, approachLength, approachSpeed, approachBraking, handoff?.TrainSpeed);
+        if (handoff.HasValue) followCamera.Resume(handoff.Value.Camera);
+        else followCamera.SnapToTarget();
         level.Prepare(state);
     }
 

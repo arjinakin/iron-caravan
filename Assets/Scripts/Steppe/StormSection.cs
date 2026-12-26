@@ -2,7 +2,7 @@ using IronCaravan.Simulation;
 using UnityEngine;
 
 /// <summary>
-/// Bozkır'ın ikinci yarısı: fırtına çıkar → yol ayrımında rota seçilir → raya kaya düşer →
+/// Bozkır'ın ikinci yarısı: fırtına çıkar → yol ayrımında rota seçilir → raya kaya yuvarlanır →
 /// kaza olursa Zaman Pusulası geri sarar → hattın sonu.
 /// </summary>
 public class StormSection : MonoBehaviour
@@ -25,7 +25,7 @@ public class StormSection : MonoBehaviour
     [SerializeField] float switchAt = 960f;
     [Tooltip("Tren makastan kaç metre önce dursun")] [SerializeField] float stopBeforeSwitch = 15f;
     [Tooltip("Durağa kaç metre kala tren kendisi yavaşlasın")] [SerializeField] float brakeLength = 45f;
-    [Tooltip("Kaya makastan en az kaç metre sonra düşsün")] [SerializeField] float rockAfterSwitch = 150f;
+    [Tooltip("Kaya makastan kaç metre sonra rayı kapatsın")] [SerializeField] float rockAt = 165f;
     [SerializeField] float finishAt = 1240f;
 
     [Header("Eski maden yolu")]
@@ -62,7 +62,7 @@ public class StormSection : MonoBehaviour
     public void Begin(Vector3 trackStart)
     {
         lineStart = trackStart;
-        rock = new RockFall(switchAt + rockAfterSwitch, steppe.rockWarnDistance, train.Braking);
+        rock = new RockFall(switchAt + rockAt, steppe.rockWarnDistance, train.Braking);
         step = Step.Calm;
         events.Schedule(steppe.stormDelay, StormEvent.Start);
     }
@@ -124,6 +124,7 @@ public class StormSection : MonoBehaviour
         sideLink.SetActive(!stormLine);
         train.SetLimits(SwitchStop, finishAt + 40f);
         followCamera.LookAhead(lookAhead);
+        rockView.Place(train.PointAt(rock.Position));
         GiveControls(stormLine ? "Ana hat fırtınalı, tren yavaş gidiyor." : "Makas eski maden yoluna döndü. Devam!");
     }
 
@@ -149,7 +150,9 @@ public class StormSection : MonoBehaviour
             Crash();
             return;
         }
-        if (before == RockState.Waiting && rock.State == RockState.Falling) hint.Show("Kaya düştü! Fren yap!");
+        // İlkinde uyarı yok: oyuncu kayayı tepede görür. Yeri biliniyorsa yuvarlanmaya başlarken uyarır.
+        if (rock.State != before && rock.State == (rock.Known ? RockState.Coming : RockState.Blocking))
+            hint.Show("Kaya yola yuvarlandı! Fren yap!");
         if (rock.State == RockState.Blocking && train.Speed == 0f && !rollPlanned)
         {
             rollPlanned = true;
@@ -199,7 +202,7 @@ public class StormSection : MonoBehaviour
         step = Step.Riding;
         rollPlanned = false;
         failedPanel.Close();
-        GiveControls("Kaya düşecek! Kırmızı işaretten önce dur.");
+        GiveControls("Kaya yuvarlanacak! Kırmızı işaretten önce dur.");
     }
 
     void GiveControls(string message)

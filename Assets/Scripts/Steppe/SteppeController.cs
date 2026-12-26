@@ -16,12 +16,14 @@ public class SteppeController : LevelController
     [SerializeField] ThrottleLever lever;
     [SerializeField] RaidView raidView;
     [Tooltip("Haydutlardan sonrası")] [SerializeField] StormSection storm;
+    [Tooltip("\"Bozkır'a geldin\" yazısı")] [SerializeField] PlaceBanner banner;
     [Tooltip("Taret dahil, bu sahnedeki bütün vagonlar")] [SerializeField] WagonView[] wagons;
 
     [Header("Hat (ray üzerinde metre)")]
     [Tooltip("Hattın başladığı yer; hat +x yönünde düz gider")] [SerializeField] Vector3 lineStart;
     [SerializeField] float lineLength = 1200f;
-    [SerializeField] float minDistance = 90f;
+    [Tooltip("Bozkır tabelasının yeri")] [SerializeField] float signAt = -62f;
+    [SerializeField] float minDistance = -50f;
     [SerializeField] float firstRaidAt = 150f;
     [SerializeField] float outpostAt = 560f;
     [SerializeField] float stopTolerance = 3f;
@@ -41,7 +43,7 @@ public class SteppeController : LevelController
     LooseWagons loose;
     Vector3 turretParking;
     float attachAge;
-    bool overshot;
+    bool overshot, welcomed;
 
     void Awake()
     {
@@ -63,7 +65,7 @@ public class SteppeController : LevelController
     public override void Prepare(JourneyState journey)
     {
         state = journey;
-        hint.Show("Bozkır göründü...");
+        hint.Hide(); // ilk yazı tabelanın yanında çıkar
     }
 
     void BeginRiding()
@@ -82,6 +84,11 @@ public class SteppeController : LevelController
     void Update()
     {
         float deltaTime = Time.deltaTime;
+        if (!welcomed && train.Distance >= signAt)
+        {
+            welcomed = true;
+            banner.Show();
+        }
         if (loose != null) UpdateLoose(deltaTime);
         if (raid != null) UpdateRaid(deltaTime);
 

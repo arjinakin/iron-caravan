@@ -140,10 +140,11 @@ public class PrototypeTrain : MonoBehaviour
     public void ParkOnTrack(Transform car, float distance) => PlaceCar(car, distance);
 
     /// <summary>Treni geriden getirip verilen noktada durdurur, sonra Arrived yayınlar.</summary>
-    public void ArriveAt(float stopDistance, float approachLength, float speed, float braking)
+    /// <param name="startSpeed">Tren önceki sahneden bu hızla geliyorsa; verilmezse baştan tam hızdadır</param>
+    public void ArriveAt(float stopDistance, float approachLength, float speed, float braking, float? startSpeed = null)
     {
         ControlsEnabled = false;
-        approach = new StationApproach(approachLength, speed, braking);
+        approach = new StationApproach(approachLength, speed, braking, 3f, startSpeed ?? speed);
         approachDirection = 1f;
         motion.PlaceAt(stopDistance - approachLength);
         PlaceCars(motion.Distance);

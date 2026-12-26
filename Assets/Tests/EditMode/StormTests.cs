@@ -103,41 +103,77 @@ public class StormTests
         Assert.Throws<ArgumentOutOfRangeException>(() => planner.SetMinutes(0, -1f));
     }
 
-    /// <summary>Kaya düşer düşmez fren yapan tren çarpıyor mu?</summary>
-    static bool CrashesWhenBraking(RockFall rock, float start, float speed)
+    /// <summary>Kaya yuvarlanmaya başladıktan "reaction" saniye sonra fren yapan tren çarpıyor mu?</summary>
+    static bool Crashes(RockFall rock, float start, float speed, float reaction, out float gap)
     {
         var motion = new TrainMotion(start) { MaxForward = speed };
         motion.DriveAt(speed, 0f);
+        float seen = 0f;
         for (float t = 0f; t < 60f; t += Dt)
         {
-            motion.Tick(1f, rock.State != RockState.Waiting, Dt);
-            if (rock.Tick(Dt, motion.Distance, motion.Speed)) return true;
+            motion.Tick(1f, seen > reaction, Dt);
+            bool crashed = rock.Tick(Dt, motion.Distance, motion.Speed);
+            gap = rock.GapTo(motion.Distance);
+            if (crashed) return true;
+            if (rock.State != RockState.Waiting) seen += Dt;
             if (rock.State == RockState.Blocking && motion.Speed == 0f) return false;
         }
-        throw new Exception("Kaya düşmedi.");
+        throw new Exception("Kaya yuvarlanmadı.");
     }
 
-    [TestCase(14f, true)]
-    [TestCase(7f, true)]
-    [TestCase(3f, false)]
-    public void Surprise_HitsFastTrain_SparesSlowTrain(float speed, bool crash)
+    [TestCase(14f, 1.2f, true)]
+    [TestCase(14f, 0.3f, false)]
+    [TestCase(7f, 1.6f, true)]
+    [TestCase(3f, 1.6f, false)]
+    [TestCase(3f, 2.1f, false)] // kaya raya vardıktan yarım saniye sonra fren
+    public void Surprise_HitsFastTrain_SparesSlowOrQuickPlayer(float speed, float reaction, bool crash)
     {
-        Assert.AreEqual(crash, CrashesWhenBraking(new RockFall(100f, 35f, 8f), 50f, speed));
+        Assert.AreEqual(crash, Crashes(new RockFall(150f, 45f, 8f), 50f, speed, reaction, out _));
+    }
+
+    [TestCase(14f)]
+    [TestCase(7f)]
+    public void Rock_ReachesRail_JustBeforeTrain(float speed)
+    {
+        var rock = new RockFall(150f, 45f, 8f);
+        float nose = 50f;
+        while (rock.State != RockState.Blocking) rock.Tick(Dt, nose += speed * Dt, speed);
+        Assert.That(rock.GapTo(nose), NUnit.Framework.Is.InRange(0f, 4f));
     }
 
     [Test]
-    public void AfterRewind_TrainCanStop()
+    public void AfterRewind_TrainStopsBeforeMarker()
     {
-        var rock = new RockFall(100f, 35f, 8f);
-        Assert.IsTrue(CrashesWhenBraking(rock, 50f, 14f));
-        float position = rock.Position;
+        var rock = new RockFall(150f, 45f, 8f);
+        Assert.IsTrue(Crashes(rock, 50f, 14f, 1.2f, out _));
         rock.Reveal();
         rock.Restore(RockState.Waiting, 0f);
-        Assert.IsFalse(CrashesWhenBraking(rock, 20f, 14f));
-        Assert.AreEqual(position, rock.Position);
+        Assert.IsFalse(Crashes(rock, 50f, 14f, 1f, out float gap));
+        Assert.Greater(gap, 6f);
         rock.RollAside();
-        for (int i = 0; i < 100; i++) Assert.IsFalse(rock.Tick(Dt, position, 14f));
+        for (int i = 0; i < 100; i++) Assert.IsFalse(rock.Tick(Dt, 150f, 14f));
         Assert.AreEqual(RockState.Gone, rock.State);
+    }
+
+    [Test]
+    public void Rock_SpeedsUpOnSlope_ThenSlowsToStop()
+    {
+        var rock = new RockFall(0f, 45f, 8f);
+        Assert.AreEqual(0f, rock.Travel);
+        float previous = 0f, first = 0f, fastest = 0f, last = 0f;
+        for (int i = 0; i <= 100; i++)
+        {
+            rock.Restore(RockState.Coming, RockFall.TravelTime * i / 100f);
+            float step = rock.Travel - previous;
+            previous = rock.Travel;
+            Assert.GreaterOrEqual(step, 0f);
+            if (i == 1) first = step;
+            fastest = Math.Max(fastest, step);
+            last = step;
+        }
+        Assert.AreEqual(1f, previous, 0.0001f);
+        Assert.Less(first, fastest * 0.1f);
+        Assert.Less(last, fastest * 0.1f);
     }
 
     [Test]

@@ -17,7 +17,7 @@ public class StationController : LevelController
 
     [Header("Çıkış")]
     [SerializeField] StationTrack track;
-    [Tooltip("Tren kaç metre gidince yükleme ekranı gelsin (makası geçmiş olmalı)")] [SerializeField] float departLength = 55f;
+    [Tooltip("Tren kaç metre gidince kanyon sahnesine geçilsin (istasyon ekrandan çıkmış, ray düzelmiş olmalı)")] [SerializeField] float departLength = 55f;
     [SerializeField] float departSpeed = 12f;
     [SerializeField] float departAcceleration = 3f;
 
@@ -171,7 +171,8 @@ public class StationController : LevelController
         routeMap.gameObject.SetActive(false);
         track.SetSwitch(route.Stops[1]);
         travelDistance = train.Distance + departLength;
-        // Hedef uzakta: yükleme ekranı gelirken tren hâlâ gidiyor olur.
+        journey.Preload();
+        // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(travelDistance + departLength * 2f, departSpeed, departAcceleration, departAcceleration);
         hint.Show("Makas seçtiğin rotaya döndü. Yola çıkıyoruz!");
     }

@@ -13,6 +13,7 @@ public class StationTrack : MonoBehaviour
     {
         [Tooltip("Rota haritasında bu kolun gittiği durağın numarası")] public int stop;
         [Tooltip("1 sola, 0 düz, -1 sağa")] [Range(-1, 1)] public int turn;
+        [Tooltip("Dönüşten kaç metre sonra yeniden +x yönüne düzelsin; 0 ise düzelmez")] public float straightenAfter;
         [Tooltip("Ana hattı bu kola bağlayan ray; yalnızca kol seçilince görünür")] public GameObject link;
     }
 
@@ -25,7 +26,7 @@ public class StationTrack : MonoBehaviour
 
     void Awake()
     {
-        train.SetTrack(BuildPath(0));
+        train.SetTrack(BuildPath(0, 0f));
         foreach (Branch branch in branches) branch.link.SetActive(false);
     }
 
@@ -35,15 +36,20 @@ public class StationTrack : MonoBehaviour
         foreach (Branch branch in branches)
         {
             branch.link.SetActive(branch.stop == stop);
-            if (branch.stop == stop) train.SetTrack(BuildPath(branch.turn));
+            if (branch.stop == stop) train.SetTrack(BuildPath(branch.turn, branch.straightenAfter));
         }
     }
 
-    RailPath BuildPath(int turn)
+    RailPath BuildPath(int turn, float straightenAfter)
     {
-        var path = new RailPath(2, lineStart.x, lineStart.z, 1f, 0f);
+        var path = new RailPath(4, lineStart.x, lineStart.z, 1f, 0f);
         path.AddStraight(junctionDistance);
         if (turn != 0) path.AddTurn(turn > 0, turnRadius, turnAngle * Mathf.Deg2Rad);
+        if (turn != 0 && straightenAfter > 0f)
+        {
+            path.AddStraight(straightenAfter);
+            path.AddTurn(turn < 0, turnRadius, turnAngle * Mathf.Deg2Rad);
+        }
         return path;
     }
 }
