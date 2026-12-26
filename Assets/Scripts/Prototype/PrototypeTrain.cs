@@ -24,7 +24,7 @@ public class PrototypeTrain : MonoBehaviour
 
     readonly List<Transform> cars = new List<Transform>();
     readonly List<float> offsets = new List<float>();
-    float lastLength;
+    readonly List<float> lengths = new List<float>();
     ITrack track;
     TrainMotion motion;
     StationApproach approach;
@@ -60,6 +60,7 @@ public class PrototypeTrain : MonoBehaviour
     {
         cars.Clear();
         offsets.Clear();
+        lengths.Clear();
         for (int i = 0; i < engineCars.Length; i++) AppendWagon(engineCars[i], engineLengths[i]);
     }
 
@@ -69,7 +70,7 @@ public class PrototypeTrain : MonoBehaviour
         int last = cars.Count - 1;
         offsets.Add(last < 0 ? 0f : NextWagonOffset(length));
         cars.Add(car);
-        lastLength = length;
+        lengths.Add(length);
         PlaceCars(motion.Distance);
     }
 
@@ -105,7 +106,27 @@ public class PrototypeTrain : MonoBehaviour
     }
 
     /// <summary>Trenin arkasına bağlanacak vagonun merkezi, lokomotiften kaç metre geride kalır.</summary>
-    public float NextWagonOffset(float length) => offsets[offsets.Count - 1] + lastLength * 0.5f + couplerGap + length * 0.5f;
+    public float NextWagonOffset(float length) => TailOffset + couplerGap + length * 0.5f;
+
+    /// <summary>Trenin arka ucu lokomotiften kaç metre geride.</summary>
+    public float TailOffset => offsets[offsets.Count - 1] + lengths[lengths.Count - 1] * 0.5f;
+
+    /// <summary>Aracın merkezi lokomotiften kaç metre geride; trende değilse -1. O(n).</summary>
+    public float OffsetOf(Transform car)
+    {
+        int index = cars.IndexOf(car);
+        return index < 0 ? -1f : offsets[index];
+    }
+
+    /// <summary>Verilen aracı ve arkasındakileri trenden ayırır; araçlar oldukları yerde kalır.</summary>
+    public void DetachFrom(Transform car)
+    {
+        int index = cars.IndexOf(car);
+        if (index < 0) throw new ArgumentException("Araç trende değil.", nameof(car));
+        cars.RemoveRange(index, cars.Count - index);
+        offsets.RemoveRange(index, offsets.Count - index);
+        lengths.RemoveRange(index, lengths.Count - index);
+    }
 
     /// <summary>Trene bağlı olmayan bir aracı ray üzerine koyar.</summary>
     public void ParkOnTrack(Transform car, float distance) => PlaceCar(car, distance);

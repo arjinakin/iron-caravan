@@ -23,7 +23,8 @@ namespace IronCaravan.Simulation
 
     /// <summary>
     /// Vagonların çift yönlü bağlı listesi. First lokomotife en yakın vagondur.
-    /// Bütün işlemler O(1): düğüm elde olduğu için arama yapılmaz.
+    /// Ekleme, çıkarma ve taşıma O(1): düğüm elde olduğu için arama yapılmaz.
+    /// SplitAfter ve Concat, taşınan k vagonun sahibi değiştiği için O(k).
     /// </summary>
     public sealed class TrainChain
     {
@@ -80,6 +81,50 @@ namespace IronCaravan.Simulation
             Remove(node);
             InsertAfter(target, node);
             return true;
+        }
+
+        /// <summary>Verilen vagondan sonrasını koparıp ayrı bir zincir olarak döndürür; null ise hepsini. O(k).</summary>
+        public TrainChain SplitAfter(WagonNode node)
+        {
+            if (node != null) RequireOwned(node);
+            var rest = new TrainChain();
+            WagonNode first = node == null ? First : node.Next;
+            if (first == null) return rest;
+
+            rest.First = first;
+            rest.Last = Last;
+            first.Previous = null;
+            Last = node;
+            if (node == null) First = null; else node.Next = null;
+            for (WagonNode moved = first; moved != null; moved = moved.Next)
+            {
+                moved.Owner = rest;
+                rest.Count++;
+                rest.TotalWeight += moved.Weight;
+            }
+            Count -= rest.Count;
+            TotalWeight -= rest.TotalWeight;
+            return rest;
+        }
+
+        /// <summary>Diğer zincirin bütün vagonlarını sona bağlar; diğeri boş kalır. O(k).</summary>
+        public void Concat(TrainChain other)
+        {
+            if (other == null) throw new ArgumentNullException(nameof(other));
+            if (other == this) throw new InvalidOperationException("Tren kendisine bağlanamaz.");
+            if (other.First == null) return;
+
+            for (WagonNode moved = other.First; moved != null; moved = moved.Next) moved.Owner = this;
+            other.First.Previous = Last;
+            if (Last == null) First = other.First; else Last.Next = other.First;
+            Last = other.Last;
+            Count += other.Count;
+            TotalWeight += other.TotalWeight;
+
+            other.First = null;
+            other.Last = null;
+            other.Count = 0;
+            other.TotalWeight = 0f;
         }
 
         void RequireOwned(WagonNode node)

@@ -8,13 +8,13 @@ using UnityEngine.UI;
 /// </summary>
 public class CanyonController : LevelController
 {
-    enum Step { Arriving, Building, Testing, AtBreak, Returning, Crossing, Done }
+    enum Step { Arriving, Building, Testing, AtBreak, Returning, Crossing, Done, Leaving, Left }
 
     [SerializeField] CanyonDefinition canyon;
     [SerializeField] PrototypeTrain train;
     [SerializeField] OverviewCamera overview;
     [SerializeField] HintBox hint;
-    [SerializeField] ThrottleLever lever;
+    [Tooltip("Kanyon geçilince Bozkır'a geçiş")] [SerializeField] JourneyFlow journey;
     [Tooltip("Kare numarası sırasıyla: alt satırdan başla, soldan sağa")] [SerializeField] TrackCellView[] cells;
 
     [Header("Hat")]
@@ -23,6 +23,7 @@ public class CanyonController : LevelController
     [Tooltip("Izgaradan önceki ve sonraki düz rayın uzunluğu")] [SerializeField] float bankLength = 150f;
     [Tooltip("Lokomotifin ortası rayın ucundan kaç metre geride dursun")] [SerializeField] float noseMargin = 5f;
     [Tooltip("Tren karşıda kaç metre ilerleyip dursun")] [SerializeField] float exitLength = 32f;
+    [Tooltip("Devam'a basınca kaç metre gidilince yükleme ekranı gelsin")] [SerializeField] float leaveLength = 30f;
     [SerializeField] float speed = 8f;
     [SerializeField] float acceleration = 3f;
     [SerializeField] float braking = 4f;
@@ -81,6 +82,11 @@ public class CanyonController : LevelController
 
     void Update()
     {
+        if (step == Step.Leaving && train.Distance >= finishDistance + leaveLength)
+        {
+            step = Step.Left;
+            journey.Travel(state);
+        }
         if (step != Step.AtBreak || Time.time < returnTime) return;
         step = Step.Returning;
         train.DriveTo(EdgeStop, speed, acceleration, braking);
@@ -227,10 +233,10 @@ public class CanyonController : LevelController
     void LeaveCanyon()
     {
         resultPanel.gameObject.SetActive(false);
-        train.SetLimits(finishDistance, finishDistance + bankLength * 0.4f);
-        train.ControlsEnabled = true;
-        lever.gameObject.SetActive(true);
-        hint.Show("Kanyon geçildi! Sıradaki durak: Bozkır (yapım aşamasında).");
+        step = Step.Leaving;
+        // Hedef uzakta: yükleme ekranı gelirken tren hâlâ gidiyor olur.
+        train.DriveTo(finishDistance + leaveLength * 3f, speed, acceleration, braking);
+        hint.Show("Kanyon geçildi! Sıradaki durak: Bozkır.");
     }
 
     void Refresh()

@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Kanyon.unity
     guid: 30f36c4724654d446a4efba69831245d
   - enabled: 1
+    path: Assets/Scenes/Bozkir.unity
+    guid: 9778111718e8bcb40887cd329c1118d1
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
