@@ -11,7 +11,6 @@ public class StationDefinition : ScriptableObject
         public string name;
         [Tooltip("Varışta ödeyeceği ücret")] public int fare;
         [Tooltip("Sabrı, saniye")] public float patience;
-        public Color color;
 
         public Passenger Create(bool isVip) => new Passenger(name, fare, patience, isVip);
     }

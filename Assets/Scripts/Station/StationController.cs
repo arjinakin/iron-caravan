@@ -29,7 +29,7 @@ public class StationController : LevelController
     [SerializeField] Button boardButton;
     [SerializeField] Text seatText;
     [SerializeField] PassengerRow[] rows;
-    [Tooltip("Yolcu sayısı + 1 (sonuncusu özel yolcu)")] [SerializeField] PassengerFigure[] figures;
+    [Tooltip("İstasyon tanımındaki yolcu sırasıyla, sonuncusu özel yolcu")] [SerializeField] PassengerFigure[] figures;
     [SerializeField] Transform queueFront;
     [SerializeField] Vector3 queueSpacing = new Vector3(-1.8f, 0f, 0f);
     [SerializeField] Transform entrance;
@@ -110,7 +110,7 @@ public class StationController : LevelController
         platform.Arrive(passenger);
         waiting.Insert(isVip ? 0 : waiting.Count, passenger);
         figureOf[passenger] = figure;
-        figure.Appear(entrance.position, entry.color);
+        figure.Appear(entrance.position);
     }
 
     void BoardNext()

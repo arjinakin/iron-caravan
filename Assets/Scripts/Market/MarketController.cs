@@ -9,7 +9,7 @@ public class MarketController : LevelController
     enum Step { Arriving, Unloading, Selling, Telegraph, Done }
 
     [SerializeField] MarketDefinition market;
-    [Tooltip("Yolcuların bindiği istasyon; renkleri buradan gelir")] [SerializeField] StationDefinition origin;
+    [Tooltip("Yolcuların bindiği istasyon")] [SerializeField] StationDefinition origin;
     [SerializeField] PrototypeTrain train;
     [SerializeField] HintBox hint;
     [Tooltip("\"Pazar Kasabası\" yazısı")] [SerializeField] PlaceBanner banner;
@@ -22,7 +22,7 @@ public class MarketController : LevelController
     [SerializeField] float hillHeight = 7f;
 
     [Header("Yolcular")]
-    [SerializeField] PassengerFigure[] figures;
+    [Tooltip("İstasyon tanımındaki yolcu sırasıyla, sonuncusu özel yolcu")] [SerializeField] PassengerFigure[] figures;
     [SerializeField] Transform trainDoor;
     [SerializeField] Transform townGate;
     [Tooltip("İki iniş arasındaki süre, saniye")] [SerializeField] float exitTime = 0.9f;
@@ -39,7 +39,6 @@ public class MarketController : LevelController
     JourneyState state;
     Step step;
     float wait;
-    int exited;
     bool welcomed;
 
     void Awake()
@@ -100,17 +99,17 @@ public class MarketController : LevelController
     void LetOneOut()
     {
         Passenger passenger = state.Passengers.Dequeue();
-        PassengerFigure figure = figures[exited++ % figures.Length];
-        figure.Appear(trainDoor.position, ColorOf(passenger));
+        PassengerFigure figure = FigureOf(passenger);
+        figure.Appear(trainDoor.position);
         figure.WalkAwayTo(townGate.position);
         wait = state.Passengers.Count > 0 ? exitTime : lastExitTime;
     }
 
-    Color ColorOf(Passenger passenger)
+    PassengerFigure FigureOf(Passenger passenger)
     {
-        foreach (StationDefinition.PassengerEntry entry in origin.passengers)
-            if (entry.name == passenger.Name) return entry.color;
-        return origin.vip.color;
+        for (int i = 0; i < origin.passengers.Length; i++)
+            if (origin.passengers[i].name == passenger.Name) return figures[i];
+        return figures[origin.passengers.Length];
     }
 
     void BeginSelling()
