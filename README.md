@@ -55,6 +55,8 @@ Dependencies only point downward.
 
 Wagons, goods, stations and raids are defined in ScriptableObjects under `Assets/Data`.
 
+All wagons are prefab variants of `Assets/Prefabs/Wagons/Wagon_Base`: passenger, cargo, armored, turret and flat.
+
 ## Tests
 
 Open **Window > General > Test Runner** and run both tabs.
