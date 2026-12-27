@@ -129160,6 +129160,7 @@ MonoBehaviour:
   leaveSpeed: 14
   journey: {fileID: 2094168183}
   sideLink: {fileID: 719671457}
+  sideBuffer: {fileID: 276536837}
   switchLever: {fileID: 482768059}
   sideRadius: 60
   sideAngle: 20
