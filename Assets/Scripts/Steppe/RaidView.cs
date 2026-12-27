@@ -66,7 +66,7 @@ public class RaidView : MonoBehaviour
             {
                 if (!bandit.IsAlive) continue;
                 view = views[i] = bandits.Get();
-                view.Appear(i);
+                view.Appear(Mathf.Repeat(i * 0.37f, 1f));
             }
             empty = false;
 

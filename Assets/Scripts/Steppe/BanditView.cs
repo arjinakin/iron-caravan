@@ -1,17 +1,21 @@
 using UnityEngine;
 
-/// <summary>GEÇİCİ atlı haydut modeli: dörtnala gider, vurulunca haydut attan düşer ve at uzaklaşır.</summary>
+/// <summary>Atlı haydut: dörtnala gider, vurulunca haydut attan düşer ve at uzaklaşır.</summary>
 public class BanditView : MonoBehaviour
 {
     [SerializeField] Transform horse;
     [SerializeField] Transform rider;
-    [SerializeField] float gallopRate = 14f;
-    [SerializeField] float gallopHeight = 0.25f;
+    [SerializeField] Animator horseAnimator;
+    [SerializeField] Animator riderAnimator;
     [Tooltip("Düştükten sonra görünme süresi, saniye")] [SerializeField] float fallDuration = 1.4f;
     [SerializeField] float dustInterval = 0.18f;
 
+    const float FallBlend = 0.15f;
+    static readonly int Gallop = Animator.StringToHash("Dortnal");
+    static readonly int Fallen = Animator.StringToHash("Dusus");
+
     Vector3 riderRest;
-    float phase, fallAge, nextDust;
+    float fallAge, nextDust;
     bool falling;
 
     /// <summary>Hedef alınacak yer.</summary>
@@ -20,9 +24,9 @@ public class BanditView : MonoBehaviour
 
     void Awake() => riderRest = rider.localPosition;
 
+    /// <param name="startPhase">Koşunun başladığı yer, 0-1; atlar aynı anda adım atmasın</param>
     public void Appear(float startPhase)
     {
-        phase = startPhase;
         falling = false;
         nextDust = 0f;
         rider.localPosition = riderRest;
@@ -30,13 +34,14 @@ public class BanditView : MonoBehaviour
         horse.localPosition = Vector3.zero;
         horse.localRotation = Quaternion.identity;
         gameObject.SetActive(true);
+        horseAnimator.Play(Gallop, 0, startPhase); // ikisi aynı andan başlar, haydut eyerde kalır
+        riderAnimator.Play(Gallop, 0, startPhase);
     }
 
     /// <returns>Bu karede toz çıkmalı mı</returns>
     public bool Ride(Vector3 position, Quaternion rotation, float deltaTime)
     {
-        phase += gallopRate * deltaTime;
-        transform.SetPositionAndRotation(position + Vector3.up * (Mathf.Abs(Mathf.Sin(phase)) * gallopHeight), rotation);
+        transform.SetPositionAndRotation(position, rotation);
         nextDust -= deltaTime;
         if (nextDust > 0f) return false;
         nextDust = dustInterval;
@@ -47,6 +52,7 @@ public class BanditView : MonoBehaviour
     {
         falling = true;
         fallAge = 0f;
+        riderAnimator.CrossFadeInFixedTime(Fallen, FallBlend);
         Vector3 ground = transform.position;
         ground.y = 0f;
         transform.position = ground;
