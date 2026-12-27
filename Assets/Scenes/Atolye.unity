@@ -232,7 +232,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 1283369099}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -2554,7 +2554,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 1456445281209986785}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -4540,7 +4540,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 747820804}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -7626,7 +7626,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 1283369099}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -8508,7 +8508,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 1456445281209986785}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -10279,7 +10279,7 @@ MonoBehaviour:
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 747820804}
-          m_ObjectArgumentAssemblyTypeName: WagonView, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: WagonView, IronCaravan.Runtime
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 

@@ -59,7 +59,7 @@ Wagons, goods, stations and raids are defined in ScriptableObjects under `Assets
 
 Open **Window > General > Test Runner** and run both tabs.
 
-- **EditMode:** collections, sorting, routing and game rules. `BannedApiTests` fails if gameplay code uses built-in `Stack`, `Queue`, `LinkedList`, `PriorityQueue`, `List.Sort`, `Array.Sort`, `OrderBy` or LINQ.
+- **EditMode:** collections, sorting, routing and game rules. `SceneLinkTests` fails if a button points to a class that no longer exists. `BannedApiTests` fails if gameplay code uses built-in `Stack`, `Queue`, `LinkedList`, `PriorityQueue`, `List.Sort`, `Array.Sort`, `OrderBy` or LINQ.
 - **PlayMode:** every scene opens and runs without errors, rewinding puts the train back where it started, and the turntable turns the wagons half a circle.
 
 ## Sounds
