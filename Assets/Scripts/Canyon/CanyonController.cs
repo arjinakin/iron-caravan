@@ -157,6 +157,7 @@ public class CanyonController : LevelController
     void Edit(ITrackCommand command)
     {
         history.Execute(command);
+        GameAudio.Play(GameSound.RayKoy);
         Refresh();
     }
 
@@ -237,6 +238,7 @@ public class CanyonController : LevelController
     {
         resultPanel.gameObject.SetActive(false);
         step = Step.Leaving;
+        GameAudio.Play(GameSound.Duduk);
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(finishDistance + leaveLength * 3f, leaveSpeed, acceleration, braking);
         hint.Show("Kanyon geçildi! Sıradaki durak: Bozkır.");

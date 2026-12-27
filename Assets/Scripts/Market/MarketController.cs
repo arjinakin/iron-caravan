@@ -123,8 +123,11 @@ public class MarketController : LevelController
             : "Trende satılacak mal yok. Başlığa bas, tablo sıralansın.");
     }
 
-    void OnSold(TradeGood good, int earned) =>
+    void OnSold(TradeGood good, int earned)
+    {
+        GameAudio.Play(GameSound.Para);
         hint.Show(good.Name + " satıldı: +$" + earned + (state.Cargo.Count == 0 ? ". Hepsi bitti, Bitir'e bas." : ""));
+    }
 
     void BeginTelegraph()
     {

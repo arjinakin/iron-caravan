@@ -45,6 +45,7 @@ public class JourneyResultPanel : MonoBehaviour
         playerRow.Show(board.PlayerRank, board.Player);
         countText.text = Grouped(board.Count) + " kişi arasında " + Grouped(board.PlayerRank) + ". sıradasın.";
         gameObject.SetActive(true);
+        GameAudio.Play(GameSound.Yildiz);
     }
 
     static string Signed(int money) => (money < 0 ? "-$" : "+$") + Math.Abs(money);

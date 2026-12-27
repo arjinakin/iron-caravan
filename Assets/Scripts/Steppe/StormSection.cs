@@ -155,11 +155,13 @@ public class StormSection : MonoBehaviour
     void Ride(float deltaTime)
     {
         RockState before = rock.State;
+        float ageBefore = rock.Age;
         bool wasCrossed = rock.Crossed;
         float nose = train.Distance + NoseOffset;
         bool crashed = rock.Tick(deltaTime, train.Distance - train.TailOffset, nose, train.Speed);
         compass.Record(deltaTime, new TimeSnapshot(train.Distance, rock.State, rock.Age));
         rockView.Refresh(rock);
+        PlayRock(before, ageBefore);
         if (crashed)
         {
             Crash();
@@ -176,6 +178,13 @@ public class StormSection : MonoBehaviour
         }
         if (train.Distance < finishAt) return;
         Leave();
+    }
+
+    void PlayRock(RockState before, float ageBefore)
+    {
+        if (rock.State != RockState.Falling) return;
+        if (before != RockState.Falling) GameAudio.Play(GameSound.KayaDusus);
+        else if (ageBefore < RockFall.ReachTime && rock.Age >= RockFall.ReachTime) GameAudio.Play(GameSound.KayaCarpma);
     }
 
     void Leave()
@@ -197,6 +206,7 @@ public class StormSection : MonoBehaviour
         rock.Reveal();
         rockWarning.SetActive(false);
         train.StopAt(train.Distance);
+        GameAudio.Play(GameSound.Kaza);
         train.ControlsEnabled = false;
         lever.gameObject.SetActive(false);
         hint.Show("Zaman Pusulası'na basılı tut, zaman geri aksın.");
@@ -205,6 +215,7 @@ public class StormSection : MonoBehaviour
 
     void UpdateRewind(float deltaTime)
     {
+        GameAudio.Loop(GameSound.GeriSarma, failedPanel.RewindHeld && !compass.IsEmpty);
         if (failedPanel.RewindHeld)
         {
             rewinding = true;

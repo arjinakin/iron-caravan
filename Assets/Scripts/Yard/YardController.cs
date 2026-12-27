@@ -131,6 +131,7 @@ public class YardController : LevelController
                 break;
             case Step.Returning:
                 state.Chain.Concat(loose);
+                GameAudio.Play(GameSound.VagonBaglan);
                 BeginArranging();
                 break;
         }
@@ -235,6 +236,7 @@ public class YardController : LevelController
     void FinishArranging()
     {
         step = Step.Ready;
+        GameAudio.Play(GameSound.VagonBaglan);
         journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         ShowButton(departButton);
         hint.Show("Vagonlar dizildi, en ağırı önde. Yola çık!");
@@ -244,6 +246,7 @@ public class YardController : LevelController
     {
         if (step != Step.Ready) return;
         step = Step.Leaving;
+        GameAudio.Play(GameSound.Duduk);
         foreach (SwingArm signal in signals) signal.Throw(true);
         ShowButton(null);
         ShowLabels(false);

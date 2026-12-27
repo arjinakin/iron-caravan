@@ -28,6 +28,7 @@ public class StormView : MonoBehaviour
         calmColor = RenderSettings.fogColor;
         sceneCamera.clearFlags = CameraClearFlags.SolidColor;
         dust.Play();
+        GameAudio.Loop(GameSound.Ruzgar, true);
         Apply();
     }
 
@@ -36,9 +37,14 @@ public class StormView : MonoBehaviour
     {
         fadeGoal = 0f;
         dust.Stop();
+        GameAudio.Loop(GameSound.Ruzgar, false);
     }
 
-    public void Flash() => flash = 1f;
+    public void Flash()
+    {
+        flash = 1f;
+        GameAudio.Play(GameSound.GokGurultusu);
+    }
 
     void Update()
     {

@@ -25,6 +25,7 @@ public class Turntable : MonoBehaviour
         start = disk.rotation;
         age = 0f;
         enabled = true;
+        GameAudio.Loop(GameSound.Platform, true);
     }
 
     void Update()
@@ -33,6 +34,7 @@ public class Turntable : MonoBehaviour
         disk.rotation = start * Quaternion.Euler(0f, 180f * Mathf.SmoothStep(0f, 1f, age / turnTime), 0f);
         if (age < turnTime) return;
         enabled = false;
+        GameAudio.Loop(GameSound.Platform, false);
         foreach (Transform car in cars) car.SetParent(carParent, true);
         Turned?.Invoke();
     }

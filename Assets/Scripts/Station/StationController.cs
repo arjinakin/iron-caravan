@@ -131,6 +131,7 @@ public class StationController : LevelController
         state.Passengers.Enqueue(passenger);
         state.Wallet.Earn(passenger.Fare);
         state.Fares += passenger.Fare;
+        GameAudio.Play(GameSound.Para);
         waiting.Remove(passenger);
         boarding = figureOf[passenger];
         boarding.WalkAwayTo(trainDoor.position);
@@ -202,6 +203,7 @@ public class StationController : LevelController
         step = Step.Departing;
         routeMap.gameObject.SetActive(false);
         track.SetSwitch(route.Stops[1]);
+        GameAudio.Play(GameSound.Duduk);
         travelDistance = train.Distance + departLength;
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(travelDistance + departLength * 2f, departSpeed, departAcceleration, departAcceleration);

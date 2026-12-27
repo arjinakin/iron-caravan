@@ -17,5 +17,6 @@ public class CanyonResultPanel : MonoBehaviour
         for (int i = 0; i < stars.Length; i++) stars[i].color = i < starCount ? earnedColor : missedColor;
         detailText.text = pieceCount + " parçayla geçtin.\nÖdül: $" + reward;
         gameObject.SetActive(true);
+        GameAudio.Play(GameSound.Yildiz);
     }
 }

@@ -105,6 +105,7 @@ public class FinaleController : MonoBehaviour
         step = Step.Coupled;
         wait = coupledTime;
         state.Chain.AddLast(wagon.Node);
+        GameAudio.Play(GameSound.VagonBaglan);
         train.AppendWagon(wagon.transform, wagon.Node.Length);
         hint.Show(wagon.Definition.displayName + " bağlandı!");
     }
@@ -113,6 +114,7 @@ public class FinaleController : MonoBehaviour
     void Leave()
     {
         step = Step.Leaving;
+        GameAudio.Play(GameSound.Duduk);
         wait = fadeDelay;
         offerPanel.gameObject.SetActive(false);
         hint.Hide();

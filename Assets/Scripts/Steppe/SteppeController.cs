@@ -93,6 +93,7 @@ public class SteppeController : LevelController
         if (loose != null) UpdateLoose(deltaTime);
         if (raid != null) UpdateRaid(deltaTime);
         followCamera.Wide = raid != null || loose != null;
+        GameAudio.Loop(GameSound.Nal, raid != null);
 
         switch (step)
         {
@@ -162,6 +163,7 @@ public class SteppeController : LevelController
         for (WagonNode node = rest.First; node != null; node = node.Next) cars[i++] = FindView(node).transform;
         loose = new LooseWagons(train, rest, cars);
         train.SetLoad(train.EngineWeight + state.Chain.TotalWeight);
+        GameAudio.Play(GameSound.VagonKop);
         hint.Show("Vagonların koptu! Geri git ve bağla.");
     }
 
@@ -173,6 +175,7 @@ public class SteppeController : LevelController
 
         train.StopAt(loose.ContactDistance);
         loose.AttachTo(state.Chain);
+        GameAudio.Play(GameSound.VagonBaglan);
         loose = null;
         train.SetLoad(train.EngineWeight + state.Chain.TotalWeight);
         train.SetLimits(minDistance, ForwardLimit);
@@ -212,6 +215,7 @@ public class SteppeController : LevelController
         if (attachAge < attachTime) return;
 
         state.Chain.AddLast(turretWagon.Node);
+        GameAudio.Play(GameSound.VagonBaglan);
         train.AppendWagon(turretWagon.transform, turretWagon.Node.Length);
         train.SetLoad(train.EngineWeight + state.Chain.TotalWeight);
         step = Step.WithTurret;

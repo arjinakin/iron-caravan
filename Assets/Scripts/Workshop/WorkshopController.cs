@@ -50,7 +50,11 @@ public class WorkshopController : MonoBehaviour
     {
         if (HasDeparted || wagon.Definition.fixedToTrain) return;
         if (wagon.Node.IsAttached) chain.Remove(wagon.Node);
-        else chain.AddLast(wagon.Node);
+        else
+        {
+            chain.AddLast(wagon.Node);
+            GameAudio.Play(GameSound.VagonBaglan);
+        }
         Refresh();
     }
 
@@ -60,6 +64,7 @@ public class WorkshopController : MonoBehaviour
         chain.AddLast(wagon.Node);
         train.AppendWagon(wagon.transform, wagon.Node.Length);
         train.SetLoad(TotalWeight);
+        GameAudio.Play(GameSound.VagonBaglan);
         Changed?.Invoke();
     }
 
@@ -84,6 +89,7 @@ public class WorkshopController : MonoBehaviour
         if (!CanDepart) return;
         HasDeparted = true;
         train.ControlsEnabled = driveInThisScene;
+        GameAudio.Play(GameSound.Duduk);
         Departed?.Invoke();
     }
 

@@ -14,6 +14,7 @@ public class PlaceBanner : MonoBehaviour
     {
         age = 0f;
         gameObject.SetActive(true);
+        GameAudio.Play(GameSound.Duduk);
     }
 
     void Awake()

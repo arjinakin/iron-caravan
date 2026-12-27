@@ -31,6 +31,7 @@ public class TurretView : MonoBehaviour
         scale.z = path.magnitude;
         tracer.localScale = scale;
         flashLeft = flashTime;
+        GameAudio.Play(GameSound.TaretAtis);
         ShowShot(true);
     }
 

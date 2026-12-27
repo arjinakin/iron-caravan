@@ -28,6 +28,7 @@ public class TelegraphPanel : MonoBehaviour
         if (messages.Count > 0)
         {
             messageText.text = messages.Dequeue();
+            GameAudio.Play(GameSound.Telgraf);
             return;
         }
         gameObject.SetActive(false);

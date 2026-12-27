@@ -23,7 +23,9 @@ public class SwingArm : MonoBehaviour
     public void Throw(bool value)
     {
         goal = value ? 1f : 0f;
+        if (goal == thrown) return;
         enabled = true;
+        GameAudio.Play(GameSound.MakasKolu);
     }
 
     void Update()

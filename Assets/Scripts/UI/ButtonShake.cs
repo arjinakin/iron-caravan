@@ -15,6 +15,7 @@ public class ButtonShake : MonoBehaviour
     {
         if (timeLeft <= 0f) restX = transform.localPosition.x;
         timeLeft = duration;
+        GameAudio.Play(GameSound.ParaYok);
     }
 
     void Update()
