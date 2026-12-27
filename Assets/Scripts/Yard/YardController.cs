@@ -33,6 +33,8 @@ public class YardController : LevelController
     [SerializeField] Button departButton;
     [Tooltip("Vagon raydan bu kadar uzağa bırakılırsa eski yerine döner, metre")] [SerializeField] float dropRange = 7f;
 
+    [Tooltip("Kaç yanlış dizmeden sonra doğru sıra yazılsın")] [SerializeField] int mistakesBeforeHint = 2;
+
     const float AlignTolerance = 0.05f;
 
     JourneyState state;
@@ -42,6 +44,7 @@ public class YardController : LevelController
     Step step;
     float coupledAt;         // lokomotifin vagonlara bağlı durduğu yer
     bool welcomed;
+    int mistakes;
 
     WagonNode Passengers => state.Chain.First;
 
@@ -158,7 +161,7 @@ public class YardController : LevelController
             order[i].transform.position = slots[i];
         }
         ShowLabels(true);
-        hint.Show("Pazar yokuşlu. Soldan sağa en hafiften en ağıra diz.");
+        hint.Show("Pazar yokuşlu, vagonları diz.");
         CheckOrder();
     }
 
@@ -174,13 +177,15 @@ public class YardController : LevelController
         int index = System.Array.IndexOf(order, wagon);
         WagonNode node = wagon.View.Node;
         WagonNode front = index == 0 ? Passengers : order[index - 1].View.Node;
-        if (node.Previous != front)
+        bool moved = node.Previous != front;
+        if (moved)
         {
             state.Chain.Remove(node);
             state.Chain.InsertAfter(front, node);
         }
         PlaceWagons(null);
         CheckOrder();
+        if (moved && step == Step.Arranging && ++mistakes == mistakesBeforeHint) hint.Show(CorrectOrder());
     }
 
     /// <summary>En ağır önde, en hafif arkadaysa dizme biter; değilse oyuncu sürüklemeye devam eder.</summary>
@@ -189,6 +194,20 @@ public class YardController : LevelController
         bool sorted = state.Chain.IsSortedByWeight(Passengers.Next);
         AllowDrag(!sorted);
         if (sorted) step = Step.Settling; // son vagon yerine otursun, sonra yola çıkılır
+    }
+
+    /// <summary>Trenin kopyasını ağırlığa göre dizip (bağlı listede merge sort) doğru sırayı soldan sağa yazar.</summary>
+    string CorrectOrder()
+    {
+        var sorted = new TrainChain();
+        for (WagonNode node = Passengers.Next; node != null; node = node.Next)
+            sorted.AddLast(new WagonNode(node.Id, node.Weight, node.Length));
+        sorted.SortByWeight();
+
+        // Listenin başı lokomotif tarafı, yani sağ; soldan sağa yazmak için sondan başlanır.
+        string text = "Doğru sıra: " + sorted.Last.Weight;
+        for (WagonNode node = sorted.Last.Previous; node != null; node = node.Previous) text += " - " + node.Weight;
+        return text;
     }
 
     void FinishArranging()
