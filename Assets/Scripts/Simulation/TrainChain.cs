@@ -25,6 +25,7 @@ namespace IronCaravan.Simulation
     /// Vagonların çift yönlü bağlı listesi. First lokomotife en yakın vagondur.
     /// Ekleme, çıkarma ve taşıma O(1): düğüm elde olduğu için arama yapılmaz.
     /// SplitAfter ve Concat, taşınan k vagonun sahibi değiştiği için O(k).
+    /// Reverse O(n), SortByWeight O(n log n); ikisi de ek bellek ayırmaz.
     /// </summary>
     public sealed class TrainChain
     {
@@ -125,6 +126,76 @@ namespace IronCaravan.Simulation
             other.Last = null;
             other.Count = 0;
             other.TotalWeight = 0f;
+        }
+
+        /// <summary>Vagon sırasını ters çevirir: her düğümün iki bağı yer değiştirir. O(n), ek bellek O(1).</summary>
+        public void Reverse()
+        {
+            WagonNode node = First;
+            First = Last;
+            Last = node;
+            while (node != null)
+            {
+                WagonNode next = node.Next;
+                node.Next = node.Previous;
+                node.Previous = next;
+                node = next;
+            }
+        }
+
+        /// <summary>
+        /// Ağırdan hafife dizer (bağlı liste üzerinde merge sort). Veri kopyalanmaz, düğümler yeniden bağlanır.
+        /// Kararlıdır: eşit ağırlıktakiler önceki sırasını korur. O(n log n), ek bellek O(1).
+        /// </summary>
+        public void SortByWeight()
+        {
+            // Önce 1'erli, sonra 2'şerli, 4'erli... sıralı parçalar birleştirilir.
+            for (int size = 1; size < Count; size *= 2)
+            {
+                WagonNode left = First, tail = null;
+                while (left != null)
+                {
+                    WagonNode right = left;
+                    int leftCount = 0;
+                    for (; leftCount < size && right != null; leftCount++) right = right.Next;
+                    int rightCount = size;
+
+                    while (leftCount > 0 || (rightCount > 0 && right != null))
+                    {
+                        // Eşitlikte soldaki önce: kararlılık buradan gelir.
+                        bool takeLeft = leftCount > 0 && (rightCount == 0 || right == null || left.Weight >= right.Weight);
+                        WagonNode taken;
+                        if (takeLeft)
+                        {
+                            taken = left;
+                            left = left.Next;
+                            leftCount--;
+                        }
+                        else
+                        {
+                            taken = right;
+                            right = right.Next;
+                            rightCount--;
+                        }
+                        taken.Previous = tail;
+                        if (tail == null) First = taken; else tail.Next = taken;
+                        tail = taken;
+                    }
+                    left = right;
+                }
+                tail.Next = null;
+                Last = tail;
+            }
+        }
+
+        /// <summary>Verilen vagondan sona kadar ağırdan hafife mi? O(n).</summary>
+        public bool IsSortedByWeight(WagonNode from)
+        {
+            if (from == null) return true;
+            RequireOwned(from);
+            for (; from.Next != null; from = from.Next)
+                if (from.Next.Weight > from.Weight) return false;
+            return true;
         }
 
         void RequireOwned(WagonNode node)

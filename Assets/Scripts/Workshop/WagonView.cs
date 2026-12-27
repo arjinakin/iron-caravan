@@ -14,6 +14,9 @@ public class WagonView : MonoBehaviour
     public WagonUpgrade Upgrade => upgrade ??= new WagonUpgrade(
         definition.baseCapacity, definition.capacityStep, definition.baseCost, definition.costStep);
 
+    /// <summary>Önceki sahneden gelen trendeki düğüme bağlanır; model ve liste aynı vagonu gösterir.</summary>
+    public void Bind(WagonNode arrived) => node = arrived;
+
     /// <summary>Takılı vagonların toplam yük kapasitesi veya koltuk sayısı.</summary>
     public static int SumAttached(WagonView[] wagons, bool seats)
     {

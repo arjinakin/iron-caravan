@@ -15,12 +15,13 @@ public class StormView : MonoBehaviour
 
     float calmLight, calmFogStart, calmFogEnd;
     Color calmColor;
-    float fade, flash;
+    float fade, fadeGoal, flash;
     bool active;
 
     public void Begin()
     {
         active = true;
+        fadeGoal = 1f;
         calmLight = sun.intensity;
         calmFogStart = RenderSettings.fogStartDistance;
         calmFogEnd = RenderSettings.fogEndDistance;
@@ -30,14 +31,24 @@ public class StormView : MonoBehaviour
         Apply();
     }
 
+    /// <summary>Fırtına diner: hava yavaşça eski haline döner.</summary>
+    public void End()
+    {
+        fadeGoal = 0f;
+        dust.Stop();
+    }
+
     public void Flash() => flash = 1f;
 
     void Update()
     {
-        if (!active || (fade >= 1f && flash <= 0f)) return;
-        fade = Mathf.Min(1f, fade + Time.deltaTime / fadeTime);
+        if (!active || (fade == fadeGoal && flash <= 0f)) return;
+        fade = Mathf.MoveTowards(fade, fadeGoal, Time.deltaTime / fadeTime);
         Apply();
         flash = Mathf.Max(0f, flash - Time.deltaTime / flashTime);
+        if (fade > 0f || fadeGoal > 0f || flash > 0f) return;
+        active = false;
+        sceneCamera.clearFlags = CameraClearFlags.Skybox;
     }
 
     void Apply()

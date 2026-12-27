@@ -3,11 +3,11 @@ using UnityEngine;
 
 /// <summary>
 /// Bozkır'ın ikinci yarısı: fırtına çıkar → yol ayrımında rota seçilir → yüksekten düşen kaya rayı geçer →
-/// kaza olursa Zaman Pusulası geri sarar → hattın sonu.
+/// kaza olursa Zaman Pusulası geri sarar → fırtına diner, tren Manevra'ya akar.
 /// </summary>
 public class StormSection : MonoBehaviour
 {
-    enum Step { Idle, Calm, ToSwitch, Stopping, Choosing, Riding, Crashed, Done }
+    enum Step { Idle, Calm, ToSwitch, Stopping, Choosing, Riding, Crashed, Leaving, Left }
     enum StormEvent { Start, Lightning }
 
     [SerializeField] SteppeDefinition steppe;
@@ -28,6 +28,9 @@ public class StormSection : MonoBehaviour
     [Tooltip("Durağa kaç metre kala tren kendisi yavaşlasın")] [SerializeField] float brakeLength = 45f;
     [Tooltip("Kaya makastan kaç metre sonra raydan geçsin")] [SerializeField] float rockAt = 165f;
     [SerializeField] float finishAt = 1240f;
+    [Tooltip("Bitişten kaç metre sonra Manevra sahnesine geçilsin (fırtına dinmiş, kayalar ekrandan çıkmış olmalı)")] [SerializeField] float leaveLength = 160f;
+    [SerializeField] float leaveSpeed = 14f;
+    [Tooltip("Manevra'ya geçiş")] [SerializeField] JourneyFlow journey;
 
     [Header("Eski maden yolu")]
     [Tooltip("Makasın bu yola bağlandığı ray; yalnızca yol seçilince görünür")] [SerializeField] GameObject sideLink;
@@ -40,6 +43,7 @@ public class StormSection : MonoBehaviour
 
     readonly EventScheduler<StormEvent> events = new EventScheduler<StormEvent>();
     readonly TimeCompass compass = new TimeCompass();
+    JourneyState state;
     Vector3 lineStart;
     RockFall rock;
     Step step;
@@ -61,8 +65,9 @@ public class StormSection : MonoBehaviour
         if (train != null) train.Arrived -= OpenMap;
     }
 
-    public void Begin(Vector3 trackStart)
+    public void Begin(Vector3 trackStart, JourneyState journeyState)
     {
+        state = journeyState;
         lineStart = trackStart;
         rock = new RockFall(switchAt + rockAt, steppe.rockStopDistance);
         step = Step.Calm;
@@ -79,6 +84,11 @@ public class StormSection : MonoBehaviour
         if (step == Step.ToSwitch && train.Distance >= SwitchStop - brakeLength) StopAtSwitch();
         else if (step == Step.Riding) Ride(deltaTime);
         else if (step == Step.Crashed) UpdateRewind(deltaTime);
+        else if (step == Step.Leaving && train.Distance >= finishAt + leaveLength)
+        {
+            step = Step.Left;
+            journey.Travel(state);
+        }
     }
 
     void Handle(StormEvent next)
@@ -160,8 +170,20 @@ public class StormSection : MonoBehaviour
             followCamera.LookAhead(0f);
         }
         if (train.Distance < finishAt) return;
-        step = Step.Done;
-        hint.Show("Bozkır geçildi! Sıradaki durak: Manevra (yapım aşamasında).");
+        Leave();
+    }
+
+    void Leave()
+    {
+        step = Step.Leaving;
+        events.Clear(); // şimşek de biter
+        view.End();
+        lever.gameObject.SetActive(false);
+        journey.Preload();
+        // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
+        train.TopSpeed = leaveSpeed;
+        train.DriveTo(finishAt + leaveLength * 3f, leaveSpeed, 3f, 3f);
+        hint.Show("Fırtına dindi, Bozkır geçildi! Sıradaki durak: Manevra.");
     }
 
     void Crash()

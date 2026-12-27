@@ -35,6 +35,7 @@ public class LevelStart : MonoBehaviour
         for (WagonNode node = state.Chain.First; node != null; node = node.Next)
         {
             WagonView view = FindView(node.Id);
+            view.Bind(node);
             view.gameObject.SetActive(true);
             train.AppendWagon(view.transform, node.Length);
         }

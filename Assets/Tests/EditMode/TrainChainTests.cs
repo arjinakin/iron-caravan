@@ -120,4 +120,85 @@ public class TrainChainTests
         Assert.IsFalse(chain.MoveForward(a));
         AssertOrder(a, b);
     }
+
+    [Test]
+    public void Reverse_TurnsOrderAround()
+    {
+        chain.Reverse();
+        AssertOrder();
+        chain.AddLast(a);
+        chain.Reverse();
+        AssertOrder(a);
+        chain.AddLast(b);
+        chain.Reverse();
+        AssertOrder(b, a);
+        chain.AddLast(c);
+        chain.Reverse();
+        AssertOrder(c, a, b);
+        chain.Reverse();
+        AssertOrder(b, a, c);
+        Assert.AreEqual(60f, chain.TotalWeight);
+        chain.Remove(a); // bağlar sağlam: ortadaki çıkarılabiliyor
+        AssertOrder(b, c);
+    }
+
+    [Test]
+    public void SortByWeight_HeavyFirst()
+    {
+        chain.SortByWeight();
+        AssertOrder();
+        chain.AddLast(b); chain.AddLast(a); chain.AddLast(c);
+        Assert.IsFalse(chain.IsSortedByWeight(chain.First));
+        Assert.IsFalse(chain.IsSortedByWeight(a));
+        Assert.IsTrue(chain.IsSortedByWeight(c));
+        chain.SortByWeight();
+        AssertOrder(c, b, a);
+        Assert.IsTrue(chain.IsSortedByWeight(chain.First));
+        Assert.AreEqual(60f, chain.TotalWeight);
+    }
+
+    [TestCase(2)]
+    [TestCase(7)]
+    [TestCase(64)]
+    [TestCase(1000)]
+    public void SortByWeight_RandomTrain_IsStable_AndKeepsNodes(int count)
+    {
+        var random = new Random(count);
+        var place = new System.Collections.Generic.Dictionary<WagonNode, int>();
+        for (int i = 0; i < count; i++)
+        {
+            var node = new WagonNode("v" + i, random.Next(1, 20), 5f); // çok sayıda eşit ağırlık
+            place[node] = i;
+            chain.AddLast(node);
+        }
+        chain.SortByWeight();
+
+        Assert.AreEqual(count, chain.Count);
+        int seen = 0;
+        WagonNode previous = null;
+        for (WagonNode node = chain.First; node != null; previous = node, node = node.Next)
+        {
+            seen++;
+            Assert.IsTrue(place.ContainsKey(node));
+            Assert.AreSame(previous, node.Previous);
+            if (previous == null) continue;
+            Assert.GreaterOrEqual(previous.Weight, node.Weight);
+            if (previous.Weight == node.Weight) Assert.Less(place[previous], place[node]);
+        }
+        Assert.AreEqual(count, seen);
+        Assert.AreSame(previous, chain.Last);
+    }
+
+    [Test]
+    public void ReverseAndSort_MakeNoGarbage()
+    {
+        for (int i = 0; i < 100; i++) chain.AddLast(new WagonNode("v", i * 37 % 23, 5f));
+        chain.Reverse();
+        chain.SortByWeight();
+        Assert.That(() =>
+        {
+            chain.Reverse();
+            chain.SortByWeight();
+        }, UnityEngine.TestTools.Constraints.ConstraintExtensions.AllocatingGCMemory(NUnit.Framework.Is.Not));
+    }
 }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WagonDefinition
   id: yuk
   displayName: "Y\xFCk Vagonu"
-  weight: 20
+  weight: 30
   length: 5
   baseCapacity: 20
   capacityStep: 5

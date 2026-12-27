@@ -25,6 +25,7 @@ public class PrototypeTrain : MonoBehaviour
     readonly List<Transform> cars = new List<Transform>();
     readonly List<float> offsets = new List<float>();
     readonly List<float> lengths = new List<float>();
+    readonly List<bool> reversed = new List<bool>(); // döner platformda çevrilmiş, arkası öne bakan araçlar
     ITrack track;
     TrainMotion motion;
     StationApproach approach;
@@ -69,16 +70,19 @@ public class PrototypeTrain : MonoBehaviour
         cars.Clear();
         offsets.Clear();
         lengths.Clear();
+        reversed.Clear();
         for (int i = 0; i < engineCars.Length; i++) AppendWagon(engineCars[i], engineLengths[i]);
     }
 
     /// <summary>Aracı trenin arkasına yerleştirir.</summary>
-    public void AppendWagon(Transform car, float length)
+    /// <param name="backward">Aracın önü trenin arkasına bakıyor</param>
+    public void AppendWagon(Transform car, float length, bool backward = false)
     {
         int last = cars.Count - 1;
         offsets.Add(last < 0 ? 0f : NextWagonOffset(length));
         cars.Add(car);
         lengths.Add(length);
+        reversed.Add(backward);
         PlaceCars(motion.Distance);
     }
 
@@ -134,10 +138,11 @@ public class PrototypeTrain : MonoBehaviour
         cars.RemoveRange(index, cars.Count - index);
         offsets.RemoveRange(index, offsets.Count - index);
         lengths.RemoveRange(index, lengths.Count - index);
+        reversed.RemoveRange(index, reversed.Count - index);
     }
 
     /// <summary>Trene bağlı olmayan bir aracı ray üzerine koyar.</summary>
-    public void ParkOnTrack(Transform car, float distance) => PlaceCar(car, distance);
+    public void ParkOnTrack(Transform car, float distance) => PlaceCar(car, distance, false);
 
     /// <summary>Treni geriden getirip verilen noktada durdurur, sonra Arrived yayınlar.</summary>
     /// <param name="startSpeed">Tren önceki sahneden bu hızla geliyorsa; verilmezse baştan tam hızdadır</param>
@@ -196,14 +201,14 @@ public class PrototypeTrain : MonoBehaviour
 
     void PlaceCars(float headDistance)
     {
-        for (int i = 0; i < cars.Count; i++) PlaceCar(cars[i], headDistance - offsets[i]);
+        for (int i = 0; i < cars.Count; i++) PlaceCar(cars[i], headDistance - offsets[i], reversed[i]);
     }
 
-    void PlaceCar(Transform car, float center)
+    void PlaceCar(Transform car, float center, bool backward)
     {
         Vector3 front = PointAt(center + bogieHalfSpacing);
         Vector3 back = PointAt(center - bogieHalfSpacing);
-        car.SetPositionAndRotation((front + back) * 0.5f, Quaternion.LookRotation(front - back));
+        car.SetPositionAndRotation((front + back) * 0.5f, Quaternion.LookRotation(backward ? back - front : front - back));
     }
 
     /// <summary>Ray üzerindeki noktanın dünyadaki yeri.</summary>

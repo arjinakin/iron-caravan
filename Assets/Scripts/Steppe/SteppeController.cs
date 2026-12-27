@@ -112,7 +112,7 @@ public class SteppeController : LevelController
             case Step.ToStorm:
                 if (loose != null) return;
                 step = Step.Storm;
-                storm.Begin(lineStart);
+                storm.Begin(lineStart, state);
                 break;
         }
     }
