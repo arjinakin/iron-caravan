@@ -699,7 +699,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2090771734}
-        m_TargetAssemblyTypeName: WorkshopController, Assembly-CSharp
+        m_TargetAssemblyTypeName: WorkshopController, IronCaravan.Runtime
         m_MethodName: ToggleWagon
         m_Mode: 2
         m_Arguments:
@@ -12701,7 +12701,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2090771734}
-        m_TargetAssemblyTypeName: WorkshopController, Assembly-CSharp
+        m_TargetAssemblyTypeName: WorkshopController, IronCaravan.Runtime
         m_MethodName: ToggleWagon
         m_Mode: 2
         m_Arguments:
@@ -23234,7 +23234,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2090771734}
-        m_TargetAssemblyTypeName: WorkshopController, Assembly-CSharp
+        m_TargetAssemblyTypeName: WorkshopController, IronCaravan.Runtime
         m_MethodName: UpgradeWagon
         m_Mode: 2
         m_Arguments:
@@ -25085,7 +25085,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2090771734}
-        m_TargetAssemblyTypeName: WorkshopController, Assembly-CSharp
+        m_TargetAssemblyTypeName: WorkshopController, IronCaravan.Runtime
         m_MethodName: Depart
         m_Mode: 0
         m_Arguments:
@@ -29113,7 +29113,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2090771734}
-        m_TargetAssemblyTypeName: WorkshopController, Assembly-CSharp
+        m_TargetAssemblyTypeName: WorkshopController, IronCaravan.Runtime
         m_MethodName: UpgradeWagon
         m_Mode: 2
         m_Arguments:
