@@ -33,7 +33,8 @@ public class YardController : LevelController
     [SerializeField] Button departButton;
     [Tooltip("Vagon raydan bu kadar uzağa bırakılırsa eski yerine döner, metre")] [SerializeField] float dropRange = 7f;
 
-    [Tooltip("Kaç yanlış dizmeden sonra doğru sıra yazılsın")] [SerializeField] int mistakesBeforeHint = 2;
+    [Tooltip("Kaç yanlış denemeden sonra nasıl dizileceği yazılsın")] [SerializeField] int mistakesBeforeHint = 2;
+    [Tooltip("\"Yanlış deneme\" yazısı kaç saniye dursun")] [SerializeField] float mistakeTime = 1.8f;
 
     const float AlignTolerance = 0.05f;
 
@@ -45,6 +46,8 @@ public class YardController : LevelController
     float coupledAt;         // lokomotifin vagonlara bağlı durduğu yer
     bool welcomed;
     int mistakes;
+    float guideIn;           // nasıl dizileceğini yazmaya kalan süre; 0 ise beklenmiyor
+    TrainChain target;       // doğru dizilmiş kopya
 
     WagonNode Passengers => state.Chain.First;
 
@@ -88,6 +91,11 @@ public class YardController : LevelController
             banner.Show();
         }
         if (step == Step.Settling && !AnyMoving()) FinishArranging();
+        if (step == Step.Arranging && guideIn > 0f)
+        {
+            guideIn -= Time.deltaTime;
+            if (guideIn <= 0f) hint.Show("Vagonları soldan sağa küçükten büyüğe diz.");
+        }
     }
 
     void OnTrainStopped()
@@ -150,6 +158,7 @@ public class YardController : LevelController
     void BeginArranging()
     {
         step = Step.Arranging;
+        target = SortedCopy();
         // Dizme bitene kadar vagonları tren değil, saha taşır.
         float gap = train.NextWagonOffset(0f) - train.TailOffset;
         float offset = train.TailOffset;
@@ -185,29 +194,36 @@ public class YardController : LevelController
         }
         PlaceWagons(null);
         CheckOrder();
-        if (moved && step == Step.Arranging && ++mistakes == mistakesBeforeHint) hint.Show(CorrectOrder());
+        if (!moved || step != Step.Arranging) return;
+        hint.Show("Yanlış deneme, tekrar dene.");
+        if (++mistakes >= mistakesBeforeHint) guideIn = mistakeTime;
     }
 
     /// <summary>En ağır önde, en hafif arkadaysa dizme biter; değilse oyuncu sürüklemeye devam eder.</summary>
     void CheckOrder()
     {
-        bool sorted = state.Chain.IsSortedByWeight(Passengers.Next);
+        bool sorted = MatchesTarget();
         AllowDrag(!sorted);
         if (sorted) step = Step.Settling; // son vagon yerine otursun, sonra yola çıkılır
     }
 
-    /// <summary>Trenin kopyasını ağırlığa göre dizip (bağlı listede merge sort) doğru sırayı soldan sağa yazar.</summary>
-    string CorrectOrder()
+    /// <summary>Vagonların kopyasını ağırdan hafife dizer (bağlı listede merge sort, O(n log n)). Tren değişmez.</summary>
+    TrainChain SortedCopy()
     {
-        var sorted = new TrainChain();
+        var copy = new TrainChain();
         for (WagonNode node = Passengers.Next; node != null; node = node.Next)
-            sorted.AddLast(new WagonNode(node.Id, node.Weight, node.Length));
-        sorted.SortByWeight();
+            copy.AddLast(new WagonNode(node.Id, node.Weight, node.Length));
+        copy.SortByWeight();
+        return copy;
+    }
 
-        // Listenin başı lokomotif tarafı, yani sağ; soldan sağa yazmak için sondan başlanır.
-        string text = "Doğru sıra: " + sorted.Last.Weight;
-        for (WagonNode node = sorted.Last.Previous; node != null; node = node.Previous) text += " - " + node.Weight;
-        return text;
+    /// <summary>Oyuncunun sırası doğru sırayla aynı mı? Eşit ağırlıktakiler yer değiştirebilir. O(n).</summary>
+    bool MatchesTarget()
+    {
+        WagonNode node = Passengers.Next;
+        for (WagonNode wanted = target.First; wanted != null; wanted = wanted.Next, node = node.Next)
+            if (node.Weight != wanted.Weight) return false;
+        return true;
     }
 
     void FinishArranging()
