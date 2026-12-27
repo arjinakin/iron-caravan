@@ -10,7 +10,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] Button openButton;
     [SerializeField] UIScreen pauseScreen;
     [SerializeField] UIScreen settingsScreen;
-    [SerializeField] Button settingsButton;
+    [SerializeField] Button settingsButton, mainMenuButton;
     [SerializeField] Button[] backButtons;
 
     readonly UIScreenStack screens = new UIScreenStack();
@@ -22,6 +22,7 @@ public class PauseMenu : MonoBehaviour
     {
         openButton.onClick.AddListener(Open);
         settingsButton.onClick.AddListener(() => screens.Open(settingsScreen));
+        mainMenuButton.onClick.AddListener(GameExit.ToMainMenu);
         foreach (Button button in backButtons) button.onClick.AddListener(Back);
     }
 

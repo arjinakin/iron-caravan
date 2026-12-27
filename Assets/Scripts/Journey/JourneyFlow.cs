@@ -27,6 +27,9 @@ public class JourneyFlow : MonoBehaviour
     const float LongestFrame = 1f / 30f;
 
     AsyncOperation preloading;
+    Scene oldScene;
+    JourneyState travelState;
+    float longestFrame; // geçiş bitince geri konacak değer, 0 ise değişmedi
 
     void OnEnable()
     {
@@ -59,25 +62,39 @@ public class JourneyFlow : MonoBehaviour
     IEnumerator FlowRoutine(JourneyState state)
     {
         Preload();
-        Scene oldScene = gameObject.scene;
+        oldScene = gameObject.scene;
+        travelState = state;
         DontDestroyOnLoad(gameObject);
         // Sahne açılırken bir kare uzun sürebilir; tren o karede ileri sıçramasın.
-        float longestFrame = Time.maximumDeltaTime;
+        longestFrame = Time.maximumDeltaTime;
         Time.maximumDeltaTime = LongestFrame;
         while (preloading.progress < 0.9f) yield return null;
 
-        void Swap(Scene newScene, LoadSceneMode mode)
-        {
-            SceneManager.sceneLoaded -= Swap;
-            SwapScenes(oldScene, newScene, state);
-        }
         SceneManager.sceneLoaded += Swap;
         preloading.allowSceneActivation = true;
         while (!preloading.isDone) yield return null;
 
         yield return SceneManager.UnloadSceneAsync(oldScene);
-        Time.maximumDeltaTime = longestFrame;
         Destroy(gameObject);
+    }
+
+    /// <summary>Oyuncu yolculuğu bıraktı: yarım kalan geçiş yeni açılan sahneye karışmaz.</summary>
+    public void Cancel()
+    {
+        StopAllCoroutines();
+        SceneManager.sceneLoaded -= Swap;
+        Destroy(gameObject);
+    }
+
+    void OnDestroy()
+    {
+        if (longestFrame > 0f) Time.maximumDeltaTime = longestFrame;
+    }
+
+    void Swap(Scene newScene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= Swap;
+        SwapScenes(oldScene, newScene, travelState);
     }
 
     /// <summary>Yeni sahne açıldığı karede eskisi gizlenir; ikisi birlikte hiç görünmez.</summary>

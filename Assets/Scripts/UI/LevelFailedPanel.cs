@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Kaybetme ekranı: zamanı geri sar veya atölyeye dön.</summary>
@@ -16,7 +15,7 @@ public class LevelFailedPanel : MonoBehaviour
     void Awake()
     {
         // Sefer baştan başlar: para ve vagonlar atölyenin ilk hali.
-        workshopButton.onClick.AddListener(() => SceneManager.LoadScene(workshopScene));
+        workshopButton.onClick.AddListener(() => GameExit.ToScene(workshopScene));
     }
 
     public void Open(string reason)

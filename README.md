@@ -12,7 +12,9 @@ Made with the help of an AI assistant (code, models and sounds). Game idea, desi
 
 1. Install [Git LFS](https://git-lfs.com) and run `git lfs install` before cloning. Models, images and sounds are stored with it.
 2. Open the project folder with Unity 6000.7.0f1.
-3. Open `Assets/Scenes/Atolye.unity` and press Play.
+3. Open `Assets/Scenes/AnaMenu.unity` and press Play.
+
+To play without Unity, download the Windows version from [Releases](https://github.com/arjinakin/iron-caravan/releases).
 
 ## Controls
 
@@ -25,14 +27,15 @@ Everything is played with the mouse.
 | Lay track | Pick a piece, click a cell; click again to rotate |
 | Arrange wagons | Hold and drag a wagon |
 | Rewind time | Hold "Zamanı Geri Sar" on the lose screen |
-| Menu, music and sound volume | Button at the top right; Esc goes back |
+| Pause menu | Button at the top right; Esc goes back |
+| Music, sound and full screen | Settings, in the main menu or the pause menu |
 
 ## Sections and data structures
 
 | Section (scene) | What the player does | Data structure or algorithm | Class |
 |---|---|---|---|
 | Workshop (`Atolye`) | Couples and upgrades wagons | Doubly linked list | `TrainChain` |
-| Menus | Goes back to the previous screen | Stack | `UIScreenStack`, `ArrayStack<T>` |
+| Main menu (`AnaMenu`) and pause menu | Opens screens, goes back to the previous one | Stack | `UIScreenStack`, `ArrayStack<T>` |
 | Tuzkaya Station (`Bolum1`) | Boards passengers, the governor goes first | Circular queue, min-heap | `PlatformQueue`, `RingQueue<T>`, `EventScheduler`, `MinHeap` |
 | Station cargo | Loads goods, uses auto-load | Insertion sort, descending sort + greedy | `MarketBoard` |
 | Route map | Picks a route | BFS, Dijkstra, heap-based partial sort | `RoutePlanner` |
@@ -64,7 +67,7 @@ All wagons are prefab variants of `Assets/Prefabs/Wagons/Wagon_Base`: passenger,
 Open **Window > General > Test Runner** and run both tabs.
 
 - **EditMode:** collections, sorting, routing and game rules. `SceneLinkTests` fails if a button points to a class that no longer exists. `BannedApiTests` fails if gameplay code uses built-in `Stack`, `Queue`, `LinkedList`, `PriorityQueue`, `List.Sort`, `Array.Sort`, `OrderBy` or LINQ.
-- **PlayMode:** every scene opens and runs without errors, rewinding puts the train back where it started, and the turntable turns the wagons half a circle.
+- **PlayMode:** every scene opens and runs without errors, rewinding puts the train back where it started, the turntable turns the wagons half a circle, and the main menu can be reached from every scene.
 
 ## Sounds
 
