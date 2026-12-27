@@ -33,6 +33,7 @@ public class StationController : LevelController
     [SerializeField] Transform queueFront;
     [SerializeField] Vector3 queueSpacing = new Vector3(-1.8f, 0f, 0f);
     [SerializeField] Transform entrance;
+    [Tooltip("Perona giren iki yolcu arası, saniye")] [SerializeField] float arrivalGap = 0.5f;
     [SerializeField] Transform trainDoor;
     [Tooltip("İki biniş arasındaki en kısa süre, saniye")] [SerializeField] float boardingTime = 1f;
 
@@ -44,6 +45,7 @@ public class StationController : LevelController
     readonly PlatformQueue platform = new PlatformQueue();
     readonly List<Passenger> waiting = new List<Passenger>();
     readonly Dictionary<Passenger, PassengerFigure> figureOf = new Dictionary<Passenger, PassengerFigure>();
+    PassengerFigure boarding; // şu an kapıya yürüyen
     JourneyState state;
     Step step;
     int fares, boarded;
@@ -87,9 +89,14 @@ public class StationController : LevelController
         if (step != Step.Boarding) return;
 
         if (platform.Tick(Time.deltaTime)) RemoveLeavers();
-        bool ready = Time.time >= nextBoarding;
+        if (boarding != null && !boarding.gameObject.activeSelf)
+        {
+            boarding = null;
+            MoveQueue(); // öndeki vagona girdi, sıra ilerler
+        }
+        bool ready = boarding == null && Time.time >= nextBoarding;
         bool full = boarded >= state.Seats;
-        boardButton.interactable = ready && !full && platform.WaitingCount > 0;
+        boardButton.interactable = ready && !full && platform.WaitingCount > 0 && figureOf[waiting[0]].IsWaiting;
         if (!full && platform.WaitingCount > 0) return;
         if (ready) BeginLoading();
     }
@@ -97,9 +104,11 @@ public class StationController : LevelController
     void BeginBoarding()
     {
         step = Step.Boarding;
+        boardButton.interactable = false; // ilk yolcu sıranın başına gelince açılır
         platformPanel.SetActive(true);
         for (int i = 0; i < station.passengers.Length; i++) Arrive(station.passengers[i], figures[i], false);
         Arrive(station.vip, figures[station.passengers.Length], true);
+        for (int i = 0; i < waiting.Count; i++) figureOf[waiting[i]].Appear(entrance.position, i * arrivalGap);
         RefreshQueue();
         hint.Show("İlk gelen ilk biner. " + station.vip.name + " özel yolcu, sıranın önüne geçer.");
     }
@@ -110,7 +119,6 @@ public class StationController : LevelController
         platform.Arrive(passenger);
         waiting.Insert(isVip ? 0 : waiting.Count, passenger);
         figureOf[passenger] = figure;
-        figure.Appear(entrance.position);
     }
 
     void BoardNext()
@@ -124,7 +132,8 @@ public class StationController : LevelController
         state.Wallet.Earn(passenger.Fare);
         state.Fares += passenger.Fare;
         waiting.Remove(passenger);
-        figureOf[passenger].WalkAwayTo(trainDoor.position);
+        boarding = figureOf[passenger];
+        boarding.WalkAwayTo(trainDoor.position);
         RefreshQueue();
     }
 
@@ -135,15 +144,28 @@ public class StationController : LevelController
             Passenger passenger = waiting[i];
             if (passenger.State != PassengerState.Left) continue;
             waiting.RemoveAt(i);
-            figureOf[passenger].WalkAwayTo(entrance.position);
+            LeavePlatform(figureOf[passenger]);
             hint.Show(passenger.Name + " beklemekten sıkıldı ve gitti.");
         }
         RefreshQueue();
     }
 
-    void RefreshQueue()
+    /// <summary>Sıranın içinden değil, yanından geçip gider.</summary>
+    void LeavePlatform(PassengerFigure figure)
+    {
+        Vector3 aside = figure.transform.position;
+        aside.z = entrance.position.z;
+        figure.WalkAwayTo(aside, entrance.position);
+    }
+
+    void MoveQueue()
     {
         for (int i = 0; i < waiting.Count; i++) figureOf[waiting[i]].WalkTo(queueFront.position + queueSpacing * i);
+    }
+
+    void RefreshQueue()
+    {
+        if (boarding == null) MoveQueue();
         for (int i = 0; i < rows.Length; i++) rows[i].Show(i + 1, i < waiting.Count ? waiting[i] : null);
         seatText.text = "Peron   ·   Koltuk " + boarded + " / " + state.Seats;
     }
@@ -152,7 +174,7 @@ public class StationController : LevelController
     {
         step = Step.Loading;
         platformPanel.SetActive(false);
-        foreach (Passenger passenger in waiting) figureOf[passenger].WalkAwayTo(entrance.position);
+        foreach (Passenger passenger in waiting) LeavePlatform(figureOf[passenger]);
         var stocks = new GoodStack[station.stock.Length];
         for (int i = 0; i < stocks.Length; i++)
             stocks[i] = new GoodStack(station.stock[i].good.Create(), station.stock[i].amount);
