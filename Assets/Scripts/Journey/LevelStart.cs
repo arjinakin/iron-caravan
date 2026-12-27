@@ -23,7 +23,10 @@ public class LevelStart : MonoBehaviour
 
     void Start()
     {
-        if (!begun) Begin(CreateTestState());
+        if (begun) return;
+        JourneyState state = CreateTestState();
+        level.FillTestState(state);
+        Begin(state);
     }
 
     /// <param name="handoff">Yükleme ekranı olmadan gelindiyse önceki sahnenin görüntüsü</param>
@@ -37,7 +40,7 @@ public class LevelStart : MonoBehaviour
             WagonView view = FindView(node.Id);
             view.Bind(node);
             view.gameObject.SetActive(true);
-            train.AppendWagon(view.transform, node.Length);
+            train.AppendWagon(view.transform, node.Length, node.Turned);
         }
         train.SetLoad(train.EngineWeight + state.Chain.TotalWeight);
         train.ArriveAt(stopDistance, approachLength, approachSpeed, approachBraking, handoff?.TrainSpeed);

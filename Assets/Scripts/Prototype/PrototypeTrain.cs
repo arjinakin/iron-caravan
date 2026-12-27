@@ -27,6 +27,7 @@ public class PrototypeTrain : MonoBehaviour
     readonly List<float> lengths = new List<float>();
     readonly List<bool> reversed = new List<bool>(); // döner platformda çevrilmiş, arkası öne bakan araçlar
     ITrack track;
+    HillProfile hill; // düz hatta null
     TrainMotion motion;
     StationApproach approach;
     float approachDirection;
@@ -63,6 +64,9 @@ public class PrototypeTrain : MonoBehaviour
 
     /// <summary>Oval yerine başka bir hat kullanır. Trenin altındaki kısım değişmiyorsa tren yerinde kalır.</summary>
     public void SetTrack(ITrack value) => track = value;
+
+    /// <summary>Hatta yokuş ekler; vagonlar eğimle birlikte yatar.</summary>
+    public void SetHill(HillProfile value) => hill = value;
 
     /// <summary>Treni yalnızca lokomotif ve tender kalacak şekilde sıfırlar.</summary>
     public void ClearWagons()
@@ -215,6 +219,6 @@ public class PrototypeTrain : MonoBehaviour
     public Vector3 PointAt(float distance)
     {
         track.Sample(distance, out float x, out float z);
-        return new Vector3(x, 0f, z);
+        return new Vector3(x, hill == null ? 0f : hill.HeightAt(distance), z);
     }
 }

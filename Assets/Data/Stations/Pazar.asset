@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2f0a44e988737a45aea0f93f2b49357, type: 3}
+  m_Name: Pazar
+  m_EditorClassIdentifier: Assembly-CSharp::MarketDefinition
+  displayName: "Pazar Kasabas\u0131"
+  goods:
+  - {fileID: 11400000, guid: 6d3069896971b5043b69cbb9738ba3fe, type: 2}
+  - {fileID: 11400000, guid: df0961a701fd515458ba43abb48b6cfa, type: 2}
+  - {fileID: 11400000, guid: 8ba5df1cbaa39f84cb8affd7c250705c, type: 2}
+  - {fileID: 11400000, guid: 5f5f1cd7bc0ae8a449126993d8da497c, type: 2}
+  - {fileID: 11400000, guid: 920318457f689d14185d486784c342bb, type: 2}
+  - {fileID: 11400000, guid: 98bd0224b2bf54f46b65266ef70648ae, type: 2}
+  - {fileID: 11400000, guid: 09e83bca43f38ca4b82b879b3ee9f785, type: 2}
+  - {fileID: 11400000, guid: 9e26999f73e5df44dab92ba687e0172a, type: 2}
+  telegrams:
+  - "KUZEY HATTI TELGRAF\n\nNevra, hayattay\u0131m. Beni kuzeye g\xF6t\xFCr\xFCyorlar. Sak\u0131n Konsorsiyum'a...\n\n(Mesaj burada kesiliyor. \u0130mza: Deniz)"

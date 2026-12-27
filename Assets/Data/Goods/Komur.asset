@@ -16,3 +16,4 @@ MonoBehaviour:
   weight: 3
   buyPrice: 8
   sellPrice: 14
+  rarity: 0

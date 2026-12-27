@@ -11,6 +11,8 @@ namespace IronCaravan.Simulation
         public WagonNode Previous { get; internal set; }
         public WagonNode Next { get; internal set; }
         internal TrainChain Owner;
+        /// <summary>Döner platformda çevrildi: arkası öne bakıyor.</summary>
+        public bool Turned;
         public bool IsAttached => Owner != null;
 
         public WagonNode(string id, float weight, float length)

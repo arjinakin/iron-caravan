@@ -2,22 +2,26 @@ using System;
 
 namespace IronCaravan.Simulation
 {
+    public enum Rarity { Common, Uncommon, Rare }
+
     /// <summary>Alınıp satılan mal.</summary>
     public sealed class TradeGood
     {
         public readonly string Name;
         public readonly int Weight, BuyPrice, SellPrice;
+        public readonly Rarity Rarity;
 
         public int Profit => SellPrice - BuyPrice;
         public float ProfitPerWeight => (float)Profit / Weight;
 
-        public TradeGood(string name, int weight, int buyPrice, int sellPrice)
+        public TradeGood(string name, int weight, int buyPrice, int sellPrice, Rarity rarity = Rarity.Common)
         {
             if (weight <= 0) throw new ArgumentOutOfRangeException(nameof(weight));
             Name = name;
             Weight = weight;
             BuyPrice = buyPrice;
             SellPrice = sellPrice;
+            Rarity = rarity;
         }
     }
 
@@ -64,6 +68,34 @@ namespace IronCaravan.Simulation
             stacks[Count++] = new GoodStack(good, 1);
             MarketBoard.InsertLast(stacks, Count, MarketBoard.ByProfitPerWeight);
         }
+
+        /// <summary>Bu maldan kaç tane var. Mallar sahneler arasında adlarıyla tanınır. O(n).</summary>
+        public int AmountOf(string goodName)
+        {
+            int index = IndexOf(goodName);
+            return index < 0 ? 0 : stacks[index].Amount;
+        }
+
+        /// <summary>Malın hepsini indirir, kaç tane olduğunu döndürür; kalanların sırası bozulmaz. O(n).</summary>
+        public int RemoveAll(string goodName)
+        {
+            int index = IndexOf(goodName);
+            if (index < 0) return 0;
+            GoodStack removed = stacks[index];
+            Count--;
+            for (int i = index; i < Count; i++) stacks[i] = stacks[i + 1];
+            stacks[Count] = null;
+            UsedWeight -= removed.Good.Weight * removed.Amount;
+            ExpectedProfit -= removed.Good.Profit * removed.Amount;
+            return removed.Amount;
+        }
+
+        int IndexOf(string goodName)
+        {
+            for (int i = 0; i < Count; i++)
+                if (stacks[i].Good.Name == goodName) return i;
+            return -1;
+        }
     }
 
     /// <summary>Alım ve sıralama işlemleri.</summary>
@@ -72,6 +104,48 @@ namespace IronCaravan.Simulation
         /// <summary>Kâr/ağırlık oranı yüksek olan önce.</summary>
         public static readonly Comparison<GoodStack> ByProfitPerWeight =
             (a, b) => b.Good.ProfitPerWeight.CompareTo(a.Good.ProfitPerWeight);
+
+        // Pazar tablosu: çoktan aza ve azdan çoğa.
+        public static readonly Comparison<TradeGood> PriceDown = (a, b) => b.SellPrice.CompareTo(a.SellPrice);
+        public static readonly Comparison<TradeGood> PriceUp = (a, b) => a.SellPrice.CompareTo(b.SellPrice);
+        public static readonly Comparison<TradeGood> WeightDown = (a, b) => b.Weight.CompareTo(a.Weight);
+        public static readonly Comparison<TradeGood> WeightUp = (a, b) => a.Weight.CompareTo(b.Weight);
+        public static readonly Comparison<TradeGood> RarityDown = (a, b) => ((int)b.Rarity).CompareTo((int)a.Rarity);
+        public static readonly Comparison<TradeGood> RarityUp = (a, b) => ((int)a.Rarity).CompareTo((int)b.Rarity);
+
+        /// <summary>
+        /// Merge Sort: önce 1'erli, sonra 2'şerli, 4'erli... sıralı parçalar birleştirilir.
+        /// Kararlıdır: eşit olanlar önceki sırasını korur. O(n log n), ek bellek O(n).
+        /// </summary>
+        public static void MergeSort<T>(T[] items, Comparison<T> compare)
+        {
+            T[] from = items, to = new T[items.Length];
+            for (int size = 1; size < items.Length; size *= 2)
+            {
+                for (int start = 0; start < items.Length; start += size * 2)
+                {
+                    int middle = Math.Min(start + size, items.Length);
+                    int end = Math.Min(start + size * 2, items.Length);
+                    int left = start, right = middle;
+                    for (int i = start; i < end; i++)
+                    {
+                        // Eşitlikte soldaki önce: kararlılık buradan gelir.
+                        bool takeLeft = left < middle && (right >= end || compare(from[left], from[right]) <= 0);
+                        to[i] = takeLeft ? from[left++] : from[right++];
+                    }
+                }
+                (from, to) = (to, from);
+            }
+            if (from != items) Array.Copy(from, items, items.Length);
+        }
+
+        /// <summary>Trendeki bu malın hepsini pazar fiyatına satar, kazanılan parayı döndürür.</summary>
+        public static int SellAll(TradeGood marketGood, Wallet wallet, CargoHold hold)
+        {
+            int earned = hold.RemoveAll(marketGood.Name) * marketGood.SellPrice;
+            wallet.Earn(earned);
+            return earned;
+        }
 
         /// <summary>İlk count-1 eleman sıralıyken son elemanı yerine kaydırır. O(n), kararlı.</summary>
         public static void InsertLast<T>(T[] items, int count, Comparison<T> compare)

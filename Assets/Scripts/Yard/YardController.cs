@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// </summary>
 public class YardController : LevelController
 {
-    enum Step { Arriving, Aligning, OnTable, PullingAhead, Turning, Returning, Arranging, Settling, Ready, Leaving, Done }
+    enum Step { Arriving, Aligning, OnTable, PullingAhead, Turning, Returning, Arranging, Settling, Ready, Leaving, Left }
 
     [SerializeField] PrototypeTrain train;
     [SerializeField] OverviewCamera overview;
@@ -24,7 +24,9 @@ public class YardController : LevelController
     [SerializeField] float tableAt = 420f;
     [Tooltip("Yazı platforma kaç metre kala çıksın")] [SerializeField] float bannerLead = 60f;
     [Tooltip("Platform dönerken lokomotif kaç metre öne çekilsin")] [SerializeField] float pullLength = 12f;
-    [SerializeField] float leaveLength = 70f;
+    [Tooltip("Kaç metre gidince Pazar sahnesine geçilsin (saha ekrandan çıkmış olmalı)")] [SerializeField] float leaveLength = 190f;
+    [SerializeField] float leaveSpeed = 14f;
+    [Tooltip("Pazar'a geçiş")] [SerializeField] JourneyFlow journey;
     [SerializeField] float speed = 6f;
     [SerializeField] float acceleration = 3f;
 
@@ -91,6 +93,11 @@ public class YardController : LevelController
             banner.Show();
         }
         if (step == Step.Settling && !AnyMoving()) FinishArranging();
+        if (step == Step.Leaving && train.Distance >= coupledAt + leaveLength)
+        {
+            step = Step.Left;
+            journey.Travel(state);
+        }
         if (step == Step.Arranging && guideIn > 0f)
         {
             guideIn -= Time.deltaTime;
@@ -125,9 +132,6 @@ public class YardController : LevelController
                 state.Chain.Concat(loose);
                 BeginArranging();
                 break;
-            case Step.Leaving:
-                step = Step.Done;
-                break;
         }
     }
 
@@ -150,6 +154,7 @@ public class YardController : LevelController
     {
         step = Step.Returning;
         loose.Reverse();
+        for (WagonNode node = loose.First; node != null; node = node.Next) node.Turned = !node.Turned;
         ReadOrder(loose.First);
         train.DriveTo(coupledAt, speed, acceleration, acceleration);
         hint.Show("Sıra ters döndü: en arkadaki vagon şimdi önde.");
@@ -239,10 +244,12 @@ public class YardController : LevelController
         step = Step.Leaving;
         ShowButton(null);
         ShowLabels(false);
-        foreach (WagonDragger wagon in order) train.AppendWagon(wagon.transform, wagon.View.Node.Length, true);
+        foreach (WagonDragger wagon in order) train.AppendWagon(wagon.transform, wagon.View.Node.Length, wagon.View.Node.Turned);
         overview.ReturnToTrain();
-        train.DriveTo(coupledAt + leaveLength, speed, acceleration, acceleration);
-        hint.Show("Tren hazır! Sıradaki durak: Pazar (yapım aşamasında).");
+        journey.Preload();
+        // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
+        train.DriveTo(coupledAt + leaveLength * 3f, leaveSpeed, acceleration, acceleration);
+        hint.Show("Tren hazır! Sıradaki durak: Pazar.");
     }
 
     void ReadOrder() => ReadOrder(Passengers.Next);

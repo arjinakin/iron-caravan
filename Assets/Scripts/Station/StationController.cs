@@ -42,7 +42,6 @@ public class StationController : LevelController
     readonly List<Passenger> waiting = new List<Passenger>();
     readonly Dictionary<Passenger, PassengerFigure> figureOf = new Dictionary<Passenger, PassengerFigure>();
     JourneyState state;
-    CargoHold hold;
     Step step;
     int fares, boarded;
     float travelDistance;
@@ -66,7 +65,6 @@ public class StationController : LevelController
     public override void Prepare(JourneyState value)
     {
         state = value;
-        hold = new CargoHold(value.Capacity);
         hint.Show(station.displayName + " göründü...");
     }
 
@@ -113,6 +111,7 @@ public class StationController : LevelController
         nextBoarding = Time.time + boardingTime;
         fares += passenger.Fare;
         boarded++;
+        state.Passengers.Enqueue(passenger);
         state.Wallet.Earn(passenger.Fare);
         waiting.Remove(passenger);
         figureOf[passenger].WalkAwayTo(trainDoor.position);
@@ -147,7 +146,7 @@ public class StationController : LevelController
         var stocks = new GoodStack[station.stock.Length];
         for (int i = 0; i < stocks.Length; i++)
             stocks[i] = new GoodStack(station.stock[i].good.Create(), station.stock[i].amount);
-        cargoPanel.Open(stocks, state.Wallet, hold);
+        cargoPanel.Open(stocks, state.Wallet, state.Cargo);
         hint.Show(boarded + " yolcu $" + fares + " ödedi. Yükleyeceğin malları seç.");
     }
 
@@ -162,7 +161,7 @@ public class StationController : LevelController
     void BeginRouteMap()
     {
         step = Step.RouteMap;
-        routeMap.Open(hold.ExpectedProfit + fares);
+        routeMap.Open(state.Cargo.ExpectedProfit + fares);
     }
 
     void FinishStation(Route route)
