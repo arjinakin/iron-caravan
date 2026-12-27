@@ -6,6 +6,8 @@ Behind every mechanic there is a hand-written data structure or algorithm. The i
 
 **Engine:** Unity 6000.7.0f1, URP, C# · **Platform:** Windows PC (Steam Deck planned)
 
+Made with the help of an AI assistant (code, models and sounds). Game idea, design decisions and testing directed by me.
+
 ## How to run
 
 1. Install [Git LFS](https://git-lfs.com) and run `git lfs install` before cloning. Models, images and sounds are stored with it.
