@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/AnaMenu.unity
+    guid: 2f3d8a87827006645be48e1b10dc8012
+  - enabled: 1
     path: Assets/Scenes/Atolye.unity
     guid: e636f75dd35964e47b8e272997da9daa
   - enabled: 1
