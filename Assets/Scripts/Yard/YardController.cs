@@ -234,6 +234,7 @@ public class YardController : LevelController
     void FinishArranging()
     {
         step = Step.Ready;
+        journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         ShowButton(departButton);
         hint.Show("Vagonlar dizildi, en ağırı önde. Yola çık!");
     }
@@ -246,7 +247,6 @@ public class YardController : LevelController
         ShowLabels(false);
         foreach (WagonDragger wagon in order) train.AppendWagon(wagon.transform, wagon.View.Node.Length, wagon.View.Node.Turned);
         overview.ReturnToTrain();
-        journey.Preload();
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(coupledAt + leaveLength * 3f, leaveSpeed, acceleration, acceleration);
         hint.Show("Tren hazır! Sıradaki durak: Pazar.");

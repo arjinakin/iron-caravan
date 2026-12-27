@@ -127,6 +127,18 @@ public class PrototypeTrain : MonoBehaviour
     /// <summary>Trenin arka ucu lokomotiften kaç metre geride.</summary>
     public float TailOffset => offsets[offsets.Count - 1] + lengths[lengths.Count - 1] * 0.5f;
 
+    /// <summary>Bağlı bütün araçların kapladığı alan. O(n).</summary>
+    public void GetExtent(out Vector3 min, out Vector3 max)
+    {
+        min = max = cars[0].position;
+        for (int i = 0; i < cars.Count; i++)
+        {
+            Vector3 center = cars[i].position, half = cars[i].forward * (lengths[i] * 0.5f);
+            min = Vector3.Min(min, Vector3.Min(center - half, center + half));
+            max = Vector3.Max(max, Vector3.Max(center - half, center + half));
+        }
+    }
+
     /// <summary>Aracın merkezi lokomotiften kaç metre geride; trende değilse -1. O(n).</summary>
     public float OffsetOf(Transform car)
     {

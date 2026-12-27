@@ -41,11 +41,16 @@ public class JourneyFlow : MonoBehaviour
     void LeaveWorkshop() => Travel(new JourneyState(
         workshop.Wallet, workshop.Chain, workshop.TotalCapacity, workshop.TotalSeats));
 
-    /// <summary>Sıradaki sahneyi arka planda hazırlamaya başlar; Travel çağrılana kadar açılmaz.</summary>
+    /// <summary>
+    /// Sıradaki sahneyi arka planda hazırlamaya başlar; Travel çağrılana kadar açılmaz.
+    /// Bellek temizliği ve hazırlık birkaç kareyi uzatır, bu yüzden tren dururken çağrılır.
+    /// </summary>
     public void Preload()
     {
         if (!seamless || preloading != null) return;
-        preloading = SceneManager.LoadSceneAsync(nextScene);
+        Resources.UnloadUnusedAssets(); // önceki sahneden kalanlar
+        // Eski sahnenin üstüne açılır: tek sahne olarak açmak bütün temizliği geçiş anında yapar ve oyun takılır.
+        preloading = SceneManager.LoadSceneAsync(nextScene, LoadSceneMode.Additive);
         preloading.allowSceneActivation = false;
     }
 
@@ -54,24 +59,39 @@ public class JourneyFlow : MonoBehaviour
     IEnumerator FlowRoutine(JourneyState state)
     {
         Preload();
+        Scene oldScene = gameObject.scene;
         DontDestroyOnLoad(gameObject);
-        var follow = sceneCamera.GetComponent<PrototypeFollowCamera>();
         // Sahne açılırken bir kare uzun sürebilir; tren o karede ileri sıçramasın.
         float longestFrame = Time.maximumDeltaTime;
         Time.maximumDeltaTime = LongestFrame;
         while (preloading.progress < 0.9f) yield return null;
-        preloading.allowSceneActivation = true;
-        SceneHandoff handoff = default;
-        while (!preloading.isDone)
-        {
-            if (train != null) handoff = new SceneHandoff { TrainSpeed = train.Speed, Camera = follow.Capture() };
-            yield return null;
-        }
 
-        FindAnyObjectByType<LevelStart>().Begin(state, handoff);
-        for (int i = 0; i < 5; i++) yield return null;
+        void Swap(Scene newScene, LoadSceneMode mode)
+        {
+            SceneManager.sceneLoaded -= Swap;
+            SwapScenes(oldScene, newScene, state);
+        }
+        SceneManager.sceneLoaded += Swap;
+        preloading.allowSceneActivation = true;
+        while (!preloading.isDone) yield return null;
+
+        yield return SceneManager.UnloadSceneAsync(oldScene);
         Time.maximumDeltaTime = longestFrame;
         Destroy(gameObject);
+    }
+
+    /// <summary>Yeni sahne açıldığı karede eskisi gizlenir; ikisi birlikte hiç görünmez.</summary>
+    void SwapScenes(Scene oldScene, Scene newScene, JourneyState state)
+    {
+        var follow = sceneCamera.GetComponent<PrototypeFollowCamera>();
+        var handoff = new SceneHandoff { TrainSpeed = train.Speed, Camera = follow.Capture() };
+        foreach (GameObject root in oldScene.GetRootGameObjects()) root.SetActive(false);
+        SceneManager.SetActiveScene(newScene);
+        foreach (GameObject root in newScene.GetRootGameObjects())
+        {
+            var start = root.GetComponentInChildren<LevelStart>();
+            if (start != null) start.Begin(state, handoff);
+        }
     }
 
     IEnumerator TravelRoutine(JourneyState state)

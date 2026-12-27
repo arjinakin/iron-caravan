@@ -227,6 +227,7 @@ public class CanyonController : LevelController
         int reward = stars * canyon.moneyPerStar;
         state.Wallet.Earn(reward);
         hint.Hide();
+        journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         overview.ReturnToTrain();
         resultPanel.Show(stars, grid.PlacedCount, reward);
     }
@@ -235,7 +236,6 @@ public class CanyonController : LevelController
     {
         resultPanel.gameObject.SetActive(false);
         step = Step.Leaving;
-        journey.Preload();
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(finishDistance + leaveLength * 3f, leaveSpeed, acceleration, braking);
         hint.Show("Kanyon geçildi! Sıradaki durak: Bozkır.");

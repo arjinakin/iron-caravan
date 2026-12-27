@@ -15,6 +15,9 @@ public class StationController : LevelController
     [SerializeField] HintBox hint;
     [Tooltip("Tren yola çıkınca kanyona geçiş")] [SerializeField] JourneyFlow journey;
 
+    [Tooltip("\"Tuzkaya İstasyonu'na geldin\" yazısı")] [SerializeField] PlaceBanner banner;
+    [Tooltip("Tabelanın yeri, ray üzerinde metre")] [SerializeField] float signAt = 158f;
+
     [Header("Çıkış")]
     [SerializeField] StationTrack track;
     [Tooltip("Tren kaç metre gidince kanyon sahnesine geçilsin (istasyon ekrandan çıkmış, ray düzelmiş olmalı)")] [SerializeField] float departLength = 55f;
@@ -46,6 +49,7 @@ public class StationController : LevelController
     int fares, boarded;
     float travelDistance;
     float nextBoarding;
+    bool welcomed;
 
     void Awake()
     {
@@ -70,6 +74,11 @@ public class StationController : LevelController
 
     void Update()
     {
+        if (!welcomed && train.Distance >= signAt)
+        {
+            welcomed = true;
+            banner.Show();
+        }
         if (step == Step.Departing && train.Distance >= travelDistance)
         {
             step = Step.Done;
@@ -161,6 +170,7 @@ public class StationController : LevelController
     void BeginRouteMap()
     {
         step = Step.RouteMap;
+        journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         routeMap.Open(state.Cargo.ExpectedProfit + fares);
     }
 
@@ -170,7 +180,6 @@ public class StationController : LevelController
         routeMap.gameObject.SetActive(false);
         track.SetSwitch(route.Stops[1]);
         travelDistance = train.Distance + departLength;
-        journey.Preload();
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.DriveTo(travelDistance + departLength * 2f, departSpeed, departAcceleration, departAcceleration);
         hint.Show("Makas seçtiğin rotaya döndü. Yola çıkıyoruz!");

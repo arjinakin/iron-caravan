@@ -120,6 +120,7 @@ public class StormSection : MonoBehaviour
         if (step != Step.Stopping) return;
         step = Step.Choosing;
         hint.Show("Fırtına ana hattı yavaşlattı. Yeni yolunu seç.");
+        journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         mapPanel.Open(steppe);
     }
 
@@ -179,7 +180,6 @@ public class StormSection : MonoBehaviour
         events.Clear(); // şimşek de biter
         view.End();
         lever.gameObject.SetActive(false);
-        journey.Preload();
         // Hedef uzakta: sahne değişirken tren hâlâ gidiyor olur.
         train.TopSpeed = leaveSpeed;
         train.DriveTo(finishAt + leaveLength * 3f, leaveSpeed, 3f, 3f);
