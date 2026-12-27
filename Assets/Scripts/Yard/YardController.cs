@@ -15,6 +15,7 @@ public class YardController : LevelController
     [SerializeField] HintBox hint;
     [Tooltip("\"Manevra Sahası\" yazısı")] [SerializeField] PlaceBanner banner;
     [SerializeField] Turntable turntable;
+    [Tooltip("Tren yola çıkınca kolları kalkan semaforlar")] [SerializeField] SwingArm[] signals;
     [Tooltip("Yolcu vagonu dışındaki vagonlar")] [SerializeField] WagonDragger[] wagons;
     [Tooltip("wagons ile aynı sırada")] [SerializeField] WeightLabel[] labels;
 
@@ -243,6 +244,7 @@ public class YardController : LevelController
     {
         if (step != Step.Ready) return;
         step = Step.Leaving;
+        foreach (SwingArm signal in signals) signal.Throw(true);
         ShowButton(null);
         ShowLabels(false);
         foreach (WagonDragger wagon in order) train.AppendWagon(wagon.transform, wagon.View.Node.Length, wagon.View.Node.Turned);

@@ -2,8 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Yükleme ekranı: aşağıdan gelir, yukarı çıkarak kaybolur, ortasında daire döner.
-/// Fotoğrafı bu nesnenin Image'ına, dairenin resmini "Daire" nesnesinin Image'ına koy.
+/// Yükleme ekranı: aşağıdan gelir, yukarı çıkarak kaybolur, sağ alt köşesinde tekerlek döner.
+/// Fotoğrafı bu nesnenin Image'ına, tekerleğin resmini "Daire" nesnesinin Image'ına koy.
 /// </summary>
 public class LoadingScreen : MonoBehaviour
 {

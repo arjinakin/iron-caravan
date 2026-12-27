@@ -34,6 +34,7 @@ public class StormSection : MonoBehaviour
 
     [Header("Eski maden yolu")]
     [Tooltip("Makasın bu yola bağlandığı ray; yalnızca yol seçilince görünür")] [SerializeField] GameObject sideLink;
+    [Tooltip("Makasın yanındaki kol")] [SerializeField] SwingArm switchLever;
     [SerializeField] float sideRadius = 60f;
     [Tooltip("Derece")] [SerializeField] float sideAngle = 20f;
     [SerializeField] float sideStraight = 30f;
@@ -131,6 +132,7 @@ public class StormSection : MonoBehaviour
         if (stormLine) train.TopSpeed = steppe.stormTopSpeed;
         else train.SetTrack(BuildSidePath());
         sideLink.SetActive(!stormLine);
+        switchLever.Throw(!stormLine);
         train.SetLimits(SwitchStop, finishAt + 40f);
         followCamera.LookAhead(lookAhead);
         rockView.Place(rock, train);

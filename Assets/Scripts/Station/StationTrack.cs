@@ -23,6 +23,7 @@ public class StationTrack : MonoBehaviour
     [Tooltip("Kolların dönüş yarıçapı")] [SerializeField] float turnRadius = 30f;
     [Tooltip("Kolların dönüş açısı, derece")] [SerializeField] float turnAngle = 40f;
     [SerializeField] Branch[] branches;
+    [Tooltip("Makasın yanındaki kol; rota seçilince döner")] [SerializeField] SwingArm switchLever;
 
     void Awake()
     {
@@ -33,6 +34,7 @@ public class StationTrack : MonoBehaviour
     /// <summary>Makası rotanın ilk durağına çevirir.</summary>
     public void SetSwitch(int stop)
     {
+        switchLever.Throw(true);
         foreach (Branch branch in branches)
         {
             branch.link.SetActive(branch.stop == stop);
