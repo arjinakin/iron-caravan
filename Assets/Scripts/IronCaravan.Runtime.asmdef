@@ -1,0 +1,5 @@
+{
+    "name": "IronCaravan.Runtime",
+    "references": ["IronCaravan.Collections", "IronCaravan.Simulation", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}
