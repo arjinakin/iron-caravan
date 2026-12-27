@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Manevra sahası akışı (demo 3.6): vagonlar döner platformda ters çevrilir → oyuncu en ağır vagonu öne sürükler →
-/// Oto Diz kalanını ağırdan hafife dizer → tren yola çıkar. Yolcu vagonu hep lokomotifin arkasında kalır.
+/// Manevra sahası akışı (demo 3.6): vagonlar döner platformda ters çevrilir → oyuncu vagonları sürükleyip
+/// soldan sağa hafiften ağıra dizer → tren yola çıkar. Yolcu vagonu hep lokomotifin arkasında kalır.
 /// </summary>
 public class YardController : LevelController
 {
-    enum Step { Arriving, Aligning, OnTable, PullingAhead, Turning, Returning, Arranging, Sorting, Ready, Leaving, Done }
+    enum Step { Arriving, Aligning, OnTable, PullingAhead, Turning, Returning, Arranging, Settling, Ready, Leaving, Done }
 
     [SerializeField] PrototypeTrain train;
     [SerializeField] OverviewCamera overview;
@@ -30,7 +30,6 @@ public class YardController : LevelController
 
     [Header("Ekran")]
     [SerializeField] Button turnButton;
-    [SerializeField] Button sortButton;
     [SerializeField] Button departButton;
     [Tooltip("Vagon raydan bu kadar uzağa bırakılırsa eski yerine döner, metre")] [SerializeField] float dropRange = 7f;
 
@@ -54,7 +53,6 @@ public class YardController : LevelController
         train.Arrived += OnTrainStopped;
         turntable.Turned += OnTurned;
         turnButton.onClick.AddListener(BeginTurn);
-        sortButton.onClick.AddListener(SortWagons);
         departButton.onClick.AddListener(Depart);
         foreach (WagonDragger wagon in wagons)
         {
@@ -86,7 +84,7 @@ public class YardController : LevelController
             welcomed = true;
             banner.Show();
         }
-        if (step == Step.Sorting && !AnyMoving()) FinishSorting();
+        if (step == Step.Settling && !AnyMoving()) FinishArranging();
     }
 
     void OnTrainStopped()
@@ -160,7 +158,7 @@ public class YardController : LevelController
             order[i].transform.position = slots[i];
         }
         ShowLabels(true);
-        hint.Show("Pazar yokuşlu. En ağırı " + HeaviestName() + ": en öne sürükle.");
+        hint.Show("Pazar yokuşlu. Soldan sağa en hafiften en ağıra diz.");
         CheckOrder();
     }
 
@@ -182,48 +180,22 @@ public class YardController : LevelController
             state.Chain.InsertAfter(front, node);
         }
         PlaceWagons(null);
-        if (!CheckOrder() && !sortButton.gameObject.activeSelf)
-            hint.Show("Olmadı. " + HeaviestName() + " en öne gelmeli, yeniden sürükle.");
+        CheckOrder();
     }
 
-    /// <summary>En ağır vagon öndeyse Oto Diz açılır; hepsi sıralıysa tren hazırdır.</summary>
-    bool CheckOrder()
+    /// <summary>En ağır önde, en hafif arkadaysa dizme biter; değilse oyuncu sürüklemeye devam eder.</summary>
+    void CheckOrder()
     {
-        if (state.Chain.IsSortedByWeight(Passengers.Next))
-        {
-            step = Step.Sorting; // son vagon yerine otursun, sonra yola çıkılır
-            ShowButton(null);
-            AllowDrag(false);
-            return true;
-        }
-        AllowDrag(true);
-        if (order[0].View.Node.Weight < HeaviestWeight()) return false;
-        if (!sortButton.gameObject.activeSelf)
-        {
-            ShowButton(sortButton);
-            hint.Show("Güzel! Kalanı Oto Diz ağırdan hafife dizsin.");
-        }
-        return true;
+        bool sorted = state.Chain.IsSortedByWeight(Passengers.Next);
+        AllowDrag(!sorted);
+        if (sorted) step = Step.Settling; // son vagon yerine otursun, sonra yola çıkılır
     }
 
-    void SortWagons()
-    {
-        if (step != Step.Arranging || AnyHeld()) return;
-        step = Step.Sorting;
-        ShowButton(null);
-        AllowDrag(false);
-        TrainChain rest = state.Chain.SplitAfter(Passengers);
-        rest.SortByWeight();
-        state.Chain.Concat(rest);
-        ReadOrder();
-        PlaceWagons(null);
-    }
-
-    void FinishSorting()
+    void FinishArranging()
     {
         step = Step.Ready;
         ShowButton(departButton);
-        hint.Show("Vagonlar ağırdan hafife dizildi. Yola çık!");
+        hint.Show("Vagonlar dizildi, en ağırı önde. Yola çık!");
     }
 
     void Depart()
@@ -254,9 +226,7 @@ public class YardController : LevelController
             if (wagon == held) continue;
             Vector3 position = wagon.transform.position;
             if (!wagon.Slider.IsMoving && position == slots[i]) continue;
-            // Öne geçen vagon üstten, geriye kayan raydan gider; Oto Diz'de çarpışmazlar.
-            bool over = step == Step.Sorting && slots[i].x > position.x;
-            wagon.Slider.MoveTo(slots[i], over);
+            wagon.Slider.MoveTo(slots[i]);
         }
     }
 
@@ -297,28 +267,10 @@ public class YardController : LevelController
         return cars;
     }
 
-    WagonDragger Heaviest()
-    {
-        WagonDragger best = order[0];
-        foreach (WagonDragger wagon in order)
-            if (wagon.View.Node.Weight > best.View.Node.Weight) best = wagon;
-        return best;
-    }
-
-    float HeaviestWeight() => Heaviest().View.Node.Weight;
-    string HeaviestName() => Heaviest().View.Definition.displayName;
-
     bool AnyMoving()
     {
         foreach (WagonDragger wagon in order)
             if (wagon.Slider.IsMoving) return true;
-        return false;
-    }
-
-    bool AnyHeld()
-    {
-        foreach (WagonDragger wagon in order)
-            if (wagon.IsHeld) return true;
         return false;
     }
 
@@ -330,7 +282,6 @@ public class YardController : LevelController
     void ShowButton(Button button)
     {
         turnButton.gameObject.SetActive(button == turnButton);
-        sortButton.gameObject.SetActive(button == sortButton);
         departButton.gameObject.SetActive(button == departButton);
     }
 
