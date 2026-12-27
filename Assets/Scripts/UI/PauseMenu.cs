@@ -12,8 +12,6 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] UIScreen settingsScreen;
     [SerializeField] Button settingsButton;
     [SerializeField] Button[] backButtons;
-    [SerializeField] Button soundButton;
-    [SerializeField] Text soundText;
 
     readonly UIScreenStack screens = new UIScreenStack();
 
@@ -24,9 +22,7 @@ public class PauseMenu : MonoBehaviour
     {
         openButton.onClick.AddListener(Open);
         settingsButton.onClick.AddListener(() => screens.Open(settingsScreen));
-        soundButton.onClick.AddListener(ToggleSound);
         foreach (Button button in backButtons) button.onClick.AddListener(Back);
-        RefreshSound();
     }
 
     void Update()
@@ -53,12 +49,4 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         Closed?.Invoke();
     }
-
-    void ToggleSound()
-    {
-        AudioListener.pause = !AudioListener.pause;
-        RefreshSound();
-    }
-
-    void RefreshSound() => soundText.text = AudioListener.pause ? "Ses: Kapalı" : "Ses: Açık";
 }

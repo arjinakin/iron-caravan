@@ -13,7 +13,25 @@ public class GameAudio : MonoBehaviour
     const float SameSoundGap = 0.05f;     // aynı ses aynı anda iki kez çalmaz
     const float MusicFadeTime = 1.5f;
 
+    const string MusicKey = "MuzikSesi", SoundKey = "OyunSesi"; // oyuncunun ayarı, oyun kapanınca da kalır
+    const float DefaultVolume = 0.5f;
+
     static GameAudio instance;
+    static float musicVolume, soundVolume;
+
+    /// <summary>Oyuncunun müzik ayarı, 0-1.</summary>
+    public static float MusicVolume
+    {
+        get => musicVolume;
+        set => PlayerPrefs.SetFloat(MusicKey, musicVolume = Mathf.Clamp01(value));
+    }
+
+    /// <summary>Oyuncunun müzik dışındaki bütün sesler için ayarı, 0-1.</summary>
+    public static float SoundVolume
+    {
+        get => soundVolume;
+        set => PlayerPrefs.SetFloat(SoundKey, soundVolume = Mathf.Clamp01(value));
+    }
 
     SoundBank bank;
     SoundBank.Entry[] entries; // GameSound sırasıyla
@@ -21,10 +39,13 @@ public class GameAudio : MonoBehaviour
     LoopSound[] loops;         // GameSound sırasıyla, kullanılmayanlar null
     AudioSource[] voices;
     AudioSource music;
+    float musicFade; // sahne ve fırtınaya göre, oyuncunun ayarından bağımsız
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Create()
     {
+        musicVolume = PlayerPrefs.GetFloat(MusicKey, DefaultVolume);
+        soundVolume = PlayerPrefs.GetFloat(SoundKey, DefaultVolume);
         instance = new GameObject("Ses").AddComponent<GameAudio>();
         DontDestroyOnLoad(instance.gameObject);
     }
@@ -36,9 +57,9 @@ public class GameAudio : MonoBehaviour
     }
 
     /// <summary>Dönen bir sesi açar veya kapatır. Her karede çağrılabilir.</summary>
-    public static void Loop(GameSound sound, bool on)
+    public static void Loop(GameSound sound, bool on, float level = 1f, float pitch = 1f)
     {
-        if (instance != null) instance.SetLoop(sound, on);
+        if (instance != null) instance.SetLoop(sound, on, level, pitch);
     }
 
     void Awake()
@@ -94,7 +115,7 @@ public class GameAudio : MonoBehaviour
 
     void PlayOnce(GameSound sound, float volume, float pitch)
     {
-        if (AudioListener.pause) return; // ses kapalı: birikip açılınca hepsi birden çalmasın
+        if (soundVolume == 0f) return;
         SoundBank.Entry entry = entries[(int)sound];
         float now = Time.unscaledTime;
         if (now - lastPlayed[(int)sound] < SameSoundGap) return;
@@ -102,7 +123,7 @@ public class GameAudio : MonoBehaviour
 
         AudioSource voice = FreeVoice();
         voice.clip = entry.clip;
-        voice.volume = entry.volume * volume;
+        voice.volume = entry.volume * volume * soundVolume;
         voice.pitch = pitch;
         voice.Play();
     }
@@ -123,7 +144,7 @@ public class GameAudio : MonoBehaviour
         return best;
     }
 
-    void SetLoop(GameSound sound, bool on)
+    void SetLoop(GameSound sound, bool on, float level, float pitch)
     {
         LoopSound loop = loops[(int)sound];
         if (loop == null)
@@ -133,16 +154,20 @@ public class GameAudio : MonoBehaviour
             loop = loops[(int)sound] = new LoopSound(NewSource(), entry.clip, entry.volume);
         }
         loop.On = on;
+        if (!on) return; // kapanırken son gücüyle sönsün
+        loop.Level = level;
+        loop.Pitch = pitch;
     }
 
     void Update()
     {
         float deltaTime = Time.unscaledDeltaTime;
         bool paused = Time.timeScale == 0f;
-        foreach (LoopSound loop in loops) loop?.Tick(deltaTime, paused);
+        foreach (LoopSound loop in loops) loop?.Tick(deltaTime, paused, soundVolume);
 
         LoopSound wind = loops[(int)GameSound.Ruzgar];
-        float goal = bank.musicVolume * (wind != null && wind.On ? bank.musicInStorm : 1f);
-        music.volume = Mathf.MoveTowards(music.volume, goal, bank.musicVolume * deltaTime / MusicFadeTime);
+        float goal = wind != null && wind.On ? bank.musicInStorm : 1f;
+        musicFade = Mathf.MoveTowards(musicFade, goal, deltaTime / MusicFadeTime);
+        music.volume = musicFade * bank.musicVolume * musicVolume;
     }
 }

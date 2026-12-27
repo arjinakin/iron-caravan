@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 148891420465786617}
   - component: {fileID: 8268603961711464314}
   - component: {fileID: 259501333380389178}
+  - component: {fileID: 8341349675657590713}
   m_Layer: 0
   m_Name: YolcuVagonu
   m_TagString: Untagged
@@ -68,6 +69,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WagonView
   definition: {fileID: 11400000, guid: 72062871383a11e47832139648fdfb46, type: 2}
+--- !u!114 &8341349675657590713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2077713846208436801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f411c2b24a04e44688fed9643eb6d67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WheelSpin
+  axles:
+  - {fileID: 260431112163162190}
+  - {fileID: 791185968005979406}
+  - {fileID: 8901345345968434642}
+  - {fileID: 4087656792367076358}
 --- !u!1001 &748203735208637917
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -125,8 +143,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
+--- !u!4 &260431112163162190 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 720325123823553939, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
+  m_PrefabInstance: {fileID: 748203735208637917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &791185968005979406 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 43061442756094163, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
+  m_PrefabInstance: {fileID: 748203735208637917}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1002224812766417462 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
+  m_PrefabInstance: {fileID: 748203735208637917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4087656792367076358 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3663785392957268443, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
+  m_PrefabInstance: {fileID: 748203735208637917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8901345345968434642 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1016184885506910193, guid: 6b6d052ad2d3e8d4594ee4ae8cf9327b, type: 3}
   m_PrefabInstance: {fileID: 748203735208637917}
   m_PrefabAsset: {fileID: 0}
