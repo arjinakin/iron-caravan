@@ -7697,14 +7697,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaceholderWagonCard
   wagon: {fileID: 747820804}
   nameText: {fileID: 2067231818}
+  toggleButton: {fileID: 0}
   toggleText: {fileID: 1911350154}
   capacityText: {fileID: 1859566278}
   upgradeText: {fileID: 1820677222}
   upgradeButton: {fileID: 2082871844}
   affordableColor: {r: 0.18, g: 0.42, b: 0.22, a: 1}
   tooExpensiveColor: {r: 0.55, g: 0.16, b: 0.13, a: 1}
-  shakeDuration: 0.3
-  shakeDistance: 6
+  upgradeShake: {fileID: 2082871847}
 --- !u!1 &557333128
 GameObject:
   m_ObjectHideFlags: 0
@@ -13373,6 +13373,17 @@ MonoBehaviour:
   target: {fileID: 313897759}
   offset: {x: 0, y: 14, z: -20}
   smoothTime: 0.3
+  backMargin: 3
+  aheadMargin: 18
+  usedWidth: 0.97
+  usedHeight: 0.85
+  fitTime: 0.8
+  wideBackMargin: 12
+  wideBack: 46
+  wideTime: 2.5
+  waitForTarget: 0
+  waitX: 0
+  resumeTime: 4
 --- !u!114 &1011900693
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23127,6 +23138,7 @@ GameObject:
   - component: {fileID: 1701412734}
   - component: {fileID: 1701412733}
   - component: {fileID: 1701412732}
+  - component: {fileID: 1701412736}
   m_Layer: 0
   m_Name: Gelistir
   m_TagString: Untagged
@@ -23271,6 +23283,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1701412730}
   m_CullTransparentMesh: 1
+--- !u!114 &1701412736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701412730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09d1e0b8cea90e1489aef551f8f5488a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonShake
+  duration: 0.3
+  distance: 6
 --- !u!1 &1720426566
 GameObject:
   m_ObjectHideFlags: 0
@@ -25296,14 +25322,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaceholderWagonCard
   wagon: {fileID: 1283369099}
   nameText: {fileID: 742110454}
+  toggleButton: {fileID: 0}
   toggleText: {fileID: 1667023333}
   capacityText: {fileID: 633125599}
   upgradeText: {fileID: 915072516}
   upgradeButton: {fileID: 1701412733}
   affordableColor: {r: 0.18, g: 0.42, b: 0.22, a: 1}
   tooExpensiveColor: {r: 0.55, g: 0.16, b: 0.13, a: 1}
-  shakeDuration: 0.3
-  shakeDistance: 6
+  upgradeShake: {fileID: 1701412736}
 --- !u!1 &1817537506
 GameObject:
   m_ObjectHideFlags: 0
@@ -28991,6 +29017,7 @@ GameObject:
   - component: {fileID: 2082871845}
   - component: {fileID: 2082871844}
   - component: {fileID: 2082871843}
+  - component: {fileID: 2082871847}
   m_Layer: 0
   m_Name: Gelistir
   m_TagString: Untagged
@@ -29135,6 +29162,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2082871841}
   m_CullTransparentMesh: 1
+--- !u!114 &2082871847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2082871841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09d1e0b8cea90e1489aef551f8f5488a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonShake
+  duration: 0.3
+  distance: 6
 --- !u!1 &2090771733
 GameObject:
   m_ObjectHideFlags: 0
@@ -29169,6 +29210,7 @@ MonoBehaviour:
   - {fileID: 1283369099}
   - {fileID: 747820804}
   startMoney: 1000
+  driveInThisScene: 1
 --- !u!4 &2090771735
 Transform:
   m_ObjectHideFlags: 0

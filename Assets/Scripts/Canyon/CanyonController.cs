@@ -226,6 +226,7 @@ public class CanyonController : LevelController
         int stars = StarRating.Rate(grid.PlacedCount, canyon.bestPieceCount, canyon.piecesPerLostStar);
         int reward = stars * canyon.moneyPerStar;
         state.Wallet.Earn(reward);
+        state.CanyonReward += reward;
         hint.Hide();
         journey.Preload(); // tren dururken: hazırlık bir kareyi uzatır, giderken takılma gibi görünür
         overview.ReturnToTrain();

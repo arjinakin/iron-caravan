@@ -2,7 +2,7 @@ using IronCaravan.Simulation;
 using UnityEngine;
 
 /// <summary>
-/// Pazar akışı (demo 3.7): tren yokuşu çıkıp durur → yolcular biniş sırasıyla iner → mallar satılır → Deniz'in telgrafı gelir.
+/// Pazar akışı (demo 3.7): tren yokuşu çıkıp durur → yolcular biniş sırasıyla iner → mallar satılır → Deniz'in telgrafı gelir → sefer sonu.
 /// </summary>
 public class MarketController : LevelController
 {
@@ -31,6 +31,7 @@ public class MarketController : LevelController
     [Header("Ekranlar")]
     [SerializeField] MarketPanel panel;
     [SerializeField] TelegraphPanel telegraph;
+    [SerializeField] FinaleController finale;
 
     [Header("Sahne doğrudan Play ile açılırsa")]
     [SerializeField] StationDefinition.StockEntry[] testCargo;
@@ -138,6 +139,6 @@ public class MarketController : LevelController
     void Finish()
     {
         step = Step.Done;
-        hint.Show("Pazar bitti! Sırada: Sefer sonu (yapım aşamasında).");
+        finale.Begin(state);
     }
 }

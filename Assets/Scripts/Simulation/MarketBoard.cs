@@ -139,6 +139,53 @@ namespace IronCaravan.Simulation
             if (from != items) Array.Copy(from, items, items.Length);
         }
 
+        const int SmallPart = 16;
+
+        /// <summary>
+        /// Hybrid Quick Sort: büyük parçaları Quick Sort böler, 16'dan küçük kalanları sondaki Insertion Sort düzeltir.
+        /// Yerinde çalışır. Ortalama O(n log n), en kötü O(n²); yığın derinliği O(log n). Kararlı değildir.
+        /// </summary>
+        public static void HybridQuickSort<T>(T[] items, Comparison<T> compare)
+        {
+            QuickPart(items, 0, items.Length - 1, compare);
+            InsertionSort(items, compare); // her eleman yerine en çok 16 adım uzakta
+        }
+
+        static void QuickPart<T>(T[] items, int low, int high, Comparison<T> compare)
+        {
+            while (high - low >= SmallPart)
+            {
+                // Pivot, baştaki, ortadaki ve sondaki elemanın ortancası: sıralı listede de iyi böler.
+                int middle = low + (high - low) / 2;
+                if (compare(items[middle], items[low]) < 0) Swap(items, middle, low);
+                if (compare(items[high], items[low]) < 0) Swap(items, high, low);
+                if (compare(items[high], items[middle]) < 0) Swap(items, high, middle);
+                T pivot = items[middle];
+
+                int left = low, right = high;
+                while (left <= right)
+                {
+                    while (compare(items[left], pivot) < 0) left++;
+                    while (compare(items[right], pivot) > 0) right--;
+                    if (left <= right) Swap(items, left++, right--);
+                }
+
+                // Küçük parça için kendini çağırır, büyük parçayla döngüde devam eder.
+                if (right - low < high - left)
+                {
+                    QuickPart(items, low, right, compare);
+                    low = left;
+                }
+                else
+                {
+                    QuickPart(items, left, high, compare);
+                    high = right;
+                }
+            }
+        }
+
+        static void Swap<T>(T[] items, int a, int b) => (items[a], items[b]) = (items[b], items[a]);
+
         /// <summary>Trendeki bu malın hepsini pazar fiyatına satar, kazanılan parayı döndürür.</summary>
         public static int SellAll(TradeGood marketGood, Wallet wallet, CargoHold hold)
         {

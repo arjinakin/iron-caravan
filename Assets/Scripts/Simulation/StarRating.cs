@@ -11,5 +11,9 @@ namespace IronCaravan.Simulation
             int lost = (used - best + step - 1) / step;
             return lost >= Max ? 1 : Max - lost;
         }
+
+        /// <summary>Kazanca göre yıldız; en az 1.</summary>
+        public static int FromMoney(int money, int twoStars, int threeStars) =>
+            money >= threeStars ? Max : money >= twoStars ? 2 : 1;
     }
 }

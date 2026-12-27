@@ -122,6 +122,7 @@ public class StationController : LevelController
         boarded++;
         state.Passengers.Enqueue(passenger);
         state.Wallet.Earn(passenger.Fare);
+        state.Fares += passenger.Fare;
         waiting.Remove(passenger);
         figureOf[passenger].WalkAwayTo(trainDoor.position);
         RefreshQueue();
